@@ -1,0 +1,2224 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>普通心理學期末考適性複習系統 | NCCU Psychology Studio</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts: Noto Sans TC & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FDFBF7',
+              100: '#F7F3EB',
+              200: '#EFE8D8',
+            },
+            sage: {
+              50: '#F2F6F4',
+              100: '#E1EBE6',
+              500: '#5C8374',
+              600: '#476A5D',
+              700: '#355247',
+            },
+            studio: {
+              indigo: '#3F4E7A',
+              indigoDark: '#2C3759',
+              indigoLight: '#EEF1F8',
+              amber: '#D97706',
+              coral: '#E05A47',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FDFBF7;
+      color: #1E293B;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* 柔和卡片陰影與過渡動畫 */
+    .studio-card {
+      background: #FFFFFF;
+      border: 1px solid #E8E2D5;
+      box-shadow: 0 4px 20px -2px rgba(63, 78, 122, 0.05);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .studio-card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -4px rgba(63, 78, 122, 0.1);
+      border-color: #CBD5E1;
+    }
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F7F3EB;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 bg-cream-50/90 backdrop-blur-md border-b border-cream-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="app.navigate('home')">
+        <div class="w-10 h-10 rounded-xl bg-studio-indigo text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          Ψ
+        </div>
+        <div>
+          <h1 class="font-bold text-slate-800 text-base sm:text-lg leading-tight tracking-tight">普通心理學期末適性複習</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">NCCU General Psychology · 孫蒨如老師授課簡報題庫</p>
+        </div>
+      </div>
+
+      <!-- 導覽分頁按鈕 -->
+      <nav class="flex items-center gap-1 sm:gap-2">
+        <button id="nav-home" onclick="app.navigate('home')" class="nav-btn px-3 py-2 rounded-xl text-sm font-medium transition-colors">
+          知識庫總覽
+        </button>
+        <button id="nav-dashboard" onclick="app.navigate('dashboard')" class="nav-btn px-3 py-2 rounded-xl text-sm font-medium transition-colors flex items-center gap-1.5">
+          <span>弱點診斷</span>
+          <span id="nav-level-badge" class="hidden md:inline-block px-2 py-0.5 text-xs rounded-full bg-sage-100 text-sage-700 font-semibold">未施測</span>
+        </button>
+        <button id="nav-mistakes" onclick="app.navigate('mistakes')" class="nav-btn px-3 py-2 rounded-xl text-sm font-medium transition-colors flex items-center gap-1.5">
+          <span>錯題本</span>
+          <span id="nav-mistake-count" class="px-2 py-0.5 text-xs rounded-full bg-rose-100 text-rose-700 font-bold">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主要內容容器 -->
+  <main id="app-main" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- 動態視圖注入區 -->
+  </main>
+
+  <!-- 頁尾與重置確認對話框 -->
+  <footer class="border-t border-cream-200 bg-cream-100/50 py-6 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <div>
+        <span class="font-semibold text-slate-700">Psychology Studio</span> · 專為政大普通心理學期末考設計之適性化學習引擎（支援自動記憶學習軌跡）
+      </div>
+      <div class="flex items-center gap-4">
+        <span id="footer-stats">題庫總數：64 題（涵蓋 8 大核心單元）</span>
+        <button onclick="app.openResetModal()" class="text-rose-600 hover:text-rose-700 underline underline-offset-2 font-medium">
+          重置學習紀錄
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 自訂 Modal（取代 alert/confirm） -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-cream-200 fade-in">
+      <div class="flex items-center gap-3 mb-3">
+        <div id="modal-icon" class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xl font-bold">!</div>
+        <h3 id="modal-title" class="text-lg font-bold text-slate-800">提示訊息</h3>
+      </div>
+      <p id="modal-desc" class="text-sm text-slate-600 leading-relaxed mb-6">內容說明</p>
+      <div id="modal-actions" class="flex justify-end gap-3">
+        <!-- 動態按鈕 -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. 課程知識庫定義（8 大核心單元 · 政大心理系孫蒨如老師授課簡報架構）
+     * ============================================================================
+     */
+    const CHAPTERS = [
+      {
+        id: 'ch1',
+        code: '第 1 章',
+        title: '導論 (Introduction)',
+        color: '#3F4E7A',
+        bgLight: '#EEF1F8',
+        summary: '心理學科學定義、四大目標、研究法優缺點、研究倫理及七大學派演進。',
+        topics: [
+          '四大目標：描述 (Description)、解釋 (Explanation)、預測 (Prediction)、控制 (Control)',
+          '研究方法：自然觀察法、個案研究、相關法 (相關≠因果)、實驗法 (操弄獨變項/測量依變項/隨機分派)',
+          '倫理規範：告知同意 (Informed Consent)、事後釋疑 (Debriefing)、保護受試者免於傷害',
+          '歷史與學派：馮特 (Wundt) 結構主義、詹姆士 (James) 功能主義、心理動力、行為、人本、認知、生物、演化、社會文化七大觀點'
+        ]
+      },
+      {
+        id: 'ch2',
+        code: '第 2 章',
+        title: '生物心理學 (Biological Psychology)',
+        color: '#2E6F65',
+        bgLight: '#E7F2F0',
+        summary: '神經系統架構、動作電位與神經傳導物質、腦區功能定位、裂腦與腦造影技術。',
+        topics: [
+          '神經系統：中樞 (CNS) vs 周邊 (PNS)；自律神經之交感 (戰或逃) vs 副交感 (休息與消化)',
+          '神經元與傳導：全有全無律 (All-or-None)、動作電位、突觸傳遞；多巴胺、血清素、乙醯膽鹼 (ACh)、GABA、腦內啡',
+          '腦區與語言：前/中/後腦結構、大腦皮質四葉、布洛卡區 (語言產生) vs 溫尼克區 (語言理解)',
+          '神經科學技術：裂腦研究 (Sperry)、腦造影 (CT, PET, MRI, fMRI)、阿茲海默症與物質成癮分級'
+        ]
+      },
+      {
+        id: 'ch3',
+        code: '第 3 章',
+        title: '感覺與知覺 (Sensation & Perception)',
+        color: '#6B5B95',
+        bgLight: '#F0EDF6',
+        summary: '心理物理學閾值、視覺與聽覺機制、深度知覺線索、完形法則與視覺錯覺。',
+        topics: [
+          '心理物理學：絕對閾 (Absolute Threshold)、差異閾 (JND) 與韋伯定律 (Weber’s Law)',
+          '視覺系統：桿狀細胞 (暗視覺/周邊) vs 錐狀細胞 (色覺/中央窩)、三原色論與拮抗歷程論、色盲性聯遺傳、暗適應',
+          '聽覺與定位：頻率(音調)/振幅(響度)、耳蝸毛細胞、聽小骨放大聲波、雙耳時間差與強度差定位',
+          '知覺組織與錯覺：單眼/雙眼深度線索、完形群集原則、知覺恆常性、龐諾/繆氏/橫豎/安姆斯房間錯覺'
+        ]
+      },
+      {
+        id: 'ch4',
+        code: '第 4/9 章',
+        title: '一生的發展 (Lifespan Development)',
+        color: '#B86B35',
+        bgLight: '#F9EFE8',
+        summary: '雙胞胎遺傳環境研究、胎兒發育、皮亞傑認知發展、依附理論、道德與心理社會發展。',
+        topics: [
+          '先天與後天：同卵/異卵雙胞胎研究、胎兒發育三階段 (胚種期/胚胎期/胎兒期) 與胎兒酒精症候群 (FAS)',
+          '皮亞傑認知發展：感覺動作期 (物體恆存)、前運思期 (自我中心/缺乏守恆)、具體運思期、形式運思期',
+          '依附與社會情緒：哈洛恆河猴實驗 (接觸安慰)、Ainsworth 陌生情境 (安全/逃避/矛盾依附)、社會情緒選擇理論',
+          '道德與人格階段：柯爾伯格 (Kohlberg) 三水平六階段、艾瑞克森 (Erikson) 心理社會發展八階段危機'
+        ]
+      },
+      {
+        id: 'ch5',
+        code: '第 5/6 章',
+        title: '學習與記憶 (Learning & Memory)',
+        color: '#3B6E8C',
+        bgLight: '#E8F1F6',
+        summary: '古典與操作制約、社會學習論、記憶三階段模型、記憶系統分類與遺忘干擾機制。',
+        topics: [
+          '古典制約 (Pavlov)：US/UR/CS/CR、消弱 (Extinction)、自發恢復、刺激類化與區辨、先備反應與銘印',
+          '操作制約與認知學習：正/負增強 vs 正/負懲罰、增強時制、習得無助感 (Seligman)、班杜拉波波娃觀察學習',
+          '記憶結構與系統：Atkinson-Shiffrin 三階段模型、工作記憶與組塊 (Chunking)、外顯 (語意/情節) vs 內隱 (程序性)',
+          '遺忘與失憶：艾賓浩斯遺忘曲線、順向/逆向干擾、順向/逆向失憶症 (H.M. 案例)'
+        ]
+      },
+      {
+        id: 'ch6',
+        code: '第 8/10 章',
+        title: '人際吸引力與愛情 (Attraction & Love)',
+        color: '#B5495B',
+        bgLight: '#F9ECEE',
+        summary: '人際吸引因素、認知平衡論、愛情三角理論、成人依附風格與親密關係維繫。',
+        topics: [
+          '人際吸引法則：親和需求、單純曝光效果 (Mere Exposure)、出醜效果 (Pratfall Effect)、外貌輻射與對比效果',
+          '認知與互補：相似性吸引 vs 需求互補、海德平衡理論 (Balance Theory, P-O-X 三角)',
+          '愛情類型與三角論：狂熱式 vs 友誼式愛情、Sternberg 愛情三角理論 (親密/激情/承諾) 八種組合',
+          '關係維繫與依附：成人依附風格 (安全/焦慮/逃避)、關係增進 vs 苦惱持續歸因、厭煩感與自我擴展交集圓'
+        ]
+      },
+      {
+        id: 'ch7',
+        code: '第 10 章',
+        title: '社會心理學 (Social Psychology)',
+        color: '#5C8374',
+        bgLight: '#EBF3F0',
+        summary: '認知失調、歸因偏誤、團體動力決策、從眾實驗與順從說服策略。',
+        topics: [
+          '態度與歸因：Festinger 認知失調 (1元 vs 20元實驗)、基本歸因謬誤 (FAE)、行為者-觀察者偏誤、自利偏誤與自我設限',
+          '團體影響力：社會助長 (Social Facilitation) vs 社會性懶散 (Social Loafing)、群體極化、團體思考 (Groupthink)',
+          '從眾與服從：Asch 線段從眾實驗 (魔術數字 3 與一致性的打破)、Milgram 電擊服從實驗',
+          '順從策略 (Compliance)：腳在門檻裡 (Foot-in-the-door)、以退為進 (Door-in-the-face)、變化球 (Low-ball)、還有更多 (That’s-not-all)'
+        ]
+      },
+      {
+        id: 'ch8',
+        code: '第 11 章',
+        title: '動機與情緒 (Motivation & Emotion)',
+        color: '#8C6D3B',
+        bgLight: '#F6F1E8',
+        summary: '生理驅力與下視丘中樞、動機理論、趨避衝突、情緒環狀模型與三大情緒理論。',
+        topics: [
+          '生理動機與驅力：恆定性 (Homeostasis)、下視丘外側區 (LH 飢餓中樞) vs 腹內側區 (VMH 飽食中樞)、飲食疾患',
+          '動機理論與衝突：動機對抗歷程理論、耶基斯-多德森定律 (倒U曲線)、Maslow 需求層次、自我決定論 (SDT)、雙趨/雙避/趨避衝突',
+          '情緒結構與智力：Plutchik 情緒輪、情緒環狀模型 (效價 Valence × 激發度 Arousal)、情緒智力 (EQ)',
+          '四大情緒理論：James-Lange (生理反應先於情緒)、Cannon-Bard (同時發生)、Schachter-Singer 二因論、Arnold-Lazarus 認知評估論'
+        ]
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 2. 完整適性題庫（共 64 題，每章 8 題，涵蓋難度 1:入門、2:進階、3:困難）
+     * ============================================================================
+     */
+    const QUESTION_BANK = [
+      // ==================== 第 1 章：導論 (8 題) ====================
+      {
+        id: 'q1_1', chapterId: 'ch1', difficulty: 1,
+        question: '心理學作為一門科學，其四大核心目標依序為描述、解釋、預測，以及下列何者？',
+        options: ['控制 (Control)', '批判 (Criticism)', '內省 (Introspection)', '治療 (Therapy)'],
+        answer: 0,
+        source: '第1章 導論｜心理學的四大目標',
+        explanation: '心理學的四大目標為：描述（發生了什麼）、解釋（為什麼發生）、預測（未來何時會再發生）以及控制/改變（如何引導或改變行為）。',
+        confusionTip: '注意：「控制 (Control)」在心理學中是指透過科學原理引導正向行為改變（如戒菸介入），而非負面的操縱。'
+      },
+      {
+        id: 'q1_2', chapterId: 'ch1', difficulty: 1,
+        question: '被尊稱為「現代心理學之父」，並於 1879 年在德國萊比錫大學創立第一座心理學實驗室的學者是誰？',
+        options: ['威廉·詹姆士 (William James)', '威廉·馮特 (Wilhelm Wundt)', '約翰·華生 (John B. Watson)', '西格蒙德·佛洛伊德 (Sigmund Freud)'],
+        answer: 1,
+        source: '第1章 導論｜心理學的歷史與學派',
+        explanation: '威廉·馮特 (Wilhelm Wundt) 於 1879 年建立首座心理學實驗室，主張透過「客觀內省法」分析意識的基本元素（結構主義基礎）。',
+        confusionTip: '馮特代表結構主義（分析意識結構）；威廉·詹姆士 (William James) 則代表美國功能主義（探討意識如何幫助適應環境）。'
+      },
+      {
+        id: 'q1_3', chapterId: 'ch1', difficulty: 1,
+        question: '下列哪一種研究方法能夠唯一確立兩個變項之間的「因果關係 (Cause-and-Effect)」？',
+        options: ['自然觀察法 (Naturalistic Observation)', '相關研究法 (Correlational Method)', '實驗法 (Experimental Method)', '個案研究法 (Case Study)'],
+        answer: 2,
+        source: '第1章 導論｜心理學研究方法',
+        explanation: '唯有「實驗法」透過主動操弄獨變項 (IV)、控制混淆變項並隨機分派受試者，才能推論獨變項對依變項 (DV) 的因果影響。',
+        confusionTip: '相關係數（即使高達 +0.95 或 -0.95）只能說明兩變項共變，絕不能推論因果關係（可能存在第三變項）。'
+      },
+      {
+        id: 'q1_4', chapterId: 'ch1', difficulty: 2,
+        question: '某研究發現「冰淇淋銷售量」與「溺水人數」呈現高度正相關 (r = +0.82)。下列對此結果最合理的科學解釋為何？',
+        options: ['吃冰淇淋會導致游泳時抽筋而溺水', '溺水新聞會促使民眾購買冰淇淋紓壓', '存在「氣溫升高（夏天）」此一第三變項同時影響兩者', '此相關係數顯示兩者毫無統計關聯'],
+        answer: 2,
+        source: '第1章 導論｜相關研究與第三變項問題',
+        explanation: '相關不等於因果。氣溫升高（第三變項/混淆變項）同時導致人們買更多冰淇淋與更常去游泳，進而使兩者呈現虛假正相關。',
+        confusionTip: '在選擇題中看到「高度相關」，請務必警覺「方向性問題」與「第三變項 (Third Variable Problem)」。'
+      },
+      {
+        id: 'q1_5', chapterId: 'ch1', difficulty: 2,
+        question: '在心理學實驗中，若研究涉及必要的「欺瞞 (Deception)」，研究者在實驗結束後必須立即進行哪一項倫理程序？',
+        options: ['雙盲設計 (Double-blind procedure)', '事後釋疑 (Debriefing)', '隨機取樣 (Random sampling)', '安慰劑控制 (Placebo control)'],
+        answer: 1,
+        source: '第1章 導論｜心理學研究倫理',
+        explanation: '當實驗必須暫時隱瞞真實目的（欺瞞）時，事後必須進行「釋疑 (Debriefing)」，向受試者完整說明實驗真相、欺瞞原因並消除任何心理不適。',
+        confusionTip: '告知同意 (Informed Consent) 是在「實驗前」簽署；事後釋疑 (Debriefing) 則是在「實驗後」進行。'
+      },
+      {
+        id: 'q1_6', chapterId: 'ch1', difficulty: 2,
+        question: '主張人類天生具有追求自我實現與正向成長的潛能，反對行為主義的機械論與精神分析的悲觀論，這是哪一個心理學派的核心觀點？',
+        options: ['認知觀點 (Cognitive Perspective)', '人本主義觀點 (Humanistic Perspective)', '演化心理學觀點 (Evolutionary Perspective)', '心理動力觀點 (Psychodynamic Perspective)'],
+        answer: 1,
+        source: '第1章 導論｜當代心理學七大觀點',
+        explanation: '人本主義心理學（代表人物：Rogers、Maslow）被稱為心理學的「第三勢力」，強調自由意志、主觀經驗與自我實現。',
+        confusionTip: '心理學三大勢力：第一勢力（精神分析/心理動力）、第二勢力（行為主義）、第三勢力（人本主義）。'
+      },
+      {
+        id: 'q1_7', chapterId: 'ch1', difficulty: 3,
+        question: '在一項測試新型抗憂鬱藥物療效的實驗中，為了同時排除「受試者期待效應」以及「主試者偏誤 (Experimenter Bias)」，研究者應採用何種設計？',
+        options: ['單盲設計搭配自然觀察', '雙盲程序 (Double-Blind Study) 搭配安慰劑對照組', '個案追蹤搭配相關分析', '組內設計搭配事後釋疑'],
+        answer: 1,
+        source: '第1章 導論｜實驗設計與偏誤控制',
+        explanation: '雙盲程序 (Double-Blind) 確保受試者與實際接觸受試者的研究人員雙方都不知道誰拿到真藥、誰拿到安慰劑，能同時控制安慰劑效應與主試者偏誤。',
+        confusionTip: '單盲 (Single-blind) 僅受試者不知情，仍無法防止研究者在互動時無意間給予暗示（主試者偏誤）。'
+      },
+      {
+        id: 'q1_8', chapterId: 'ch1', difficulty: 3,
+        question: '實驗設計中，「隨機取樣 (Random Sampling)」與「隨機分派 (Random Assignment)」的主要功能分別為何？',
+        options: [
+          '前者確保因果推論有效，後者確保結果能推論至母群體',
+          '前者確保樣本具母群體代表性（外部效度），後者平衡組間個體差異（內部效度）',
+          '兩者皆是為了消除受試者的社會期許偏誤',
+          '前者用於相關研究，後者僅用於個案研究'
+        ],
+        answer: 1,
+        source: '第1章 導論｜研究方法進階概念',
+        explanation: '隨機取樣決定「誰能進入研究」，使樣本代表母群體（提升外部效度）；隨機分派決定「進入實驗組或控制組」，使兩組在實驗前基準點一致（提升內部效度）。',
+        confusionTip: '這是期末考高頻易混淆題！記住口訣：「取樣看代表（推論母群），分派求均等（確立因果）」。'
+      },
+
+      // ==================== 第 2 章：生物心理學 (8 題) ====================
+      {
+        id: 'q2_1', chapterId: 'ch2', difficulty: 1,
+        question: '當你在夜晚獨自走在暗巷突然聽到後方有急促腳步聲，此時心跳加速、瞳孔放大、消化暫停，這主要是哪一個神經系統活化的結果？',
+        options: ['副交感神經系統 (Parasympathetic Nervous System)', '交感神經系統 (Sympathetic Nervous System)', '體神經系統 (Somatic Nervous System)', '小腦與基底核 (Cerebellum)'],
+        answer: 1,
+        source: '第2章 生物心理學｜自律神經系統',
+        explanation: '交感神經系統負責應對緊急壓力的「戰或逃 (Fight-or-Flight)」反應，會加速心跳、擴張支氣管與瞳孔，並抑制消化活動。',
+        confusionTip: '危機解除後，負責讓身體恢復平靜、促進腸胃蠕動（「休息與消化」）的是「副交感神經」。'
+      },
+      {
+        id: 'q2_2', chapterId: 'ch2', difficulty: 1,
+        question: '在神經元結構中，負責接收來自其他神經元傳來之化學訊號的樹枝狀突起稱為？',
+        options: ['軸突 (Axon)', '髓鞘 (Myelin Sheath)', '樹突 (Dendrite)', '終扣 (Terminal Buttons)'],
+        answer: 2,
+        source: '第2章 生物心理學｜神經元結構',
+        explanation: '神經元訊息傳遞方向為：樹突 (Dendrite) 接收訊息 → 細胞體 (Soma) 整合 → 軸突 (Axon) 傳導動作電位 → 終扣釋放神經傳導物質。',
+        confusionTip: '髓鞘 (Myelin Sheath) 由膠質細胞構成，包覆在軸突外圍以加速神經衝動傳導；多發性硬化症即為髓鞘受損。'
+      },
+      {
+        id: 'q2_3', chapterId: 'ch2', difficulty: 1,
+        question: '阿茲海默症 (Alzheimer’s disease) 患者的記憶力嚴重衰退，與大腦中哪一種神經傳導物質的製造細胞大量退化最為相關？',
+        options: ['乙醯膽鹼 (Acetylcholine, ACh)', '伽瑪氨基丁酸 (GABA)', '腦內啡 (Endorphins)', '正腎上腺素 (Norepinephrine)'],
+        answer: 0,
+        source: '第2章 生物心理學｜神經傳導物質與疾病',
+        explanation: '乙醯膽鹼 (ACh) 參與肌肉收縮以及大腦海馬迴的記憶與學習歷程，阿茲海默症患者腦內 ACh 濃度顯著下降。',
+        confusionTip: '多巴胺不足與帕金森氏症（動作顫抖）有關，過度活化則與思覺失調症正性症狀有關；ACh 則與記憶及阿茲海默症相關。'
+      },
+      {
+        id: 'q2_4', chapterId: 'ch2', difficulty: 2,
+        question: '一位中風患者能夠完全聽懂別人的問話，也能理解文字意義，但自己說話時卻非常吃力、語句破碎不流暢（電報式語言）。其受損部位最可能位於？',
+        options: ['左腦顳葉的溫尼克區 (Wernicke’s Area)', '左腦額葉的布洛卡區 (Broca’s Area)', '右腦枕葉的初級視覺皮質', '後腦的延腦 (Medulla)'],
+        answer: 1,
+        source: '第2章 生物心理學｜大腦皮質與語言中樞',
+        explanation: '布洛卡區 (Broca’s area) 位於左額葉，掌管語言的「產生與發音協調」；受損會導致表達性失語症（懂但說不出）。',
+        confusionTip: '溫尼克區 (Wernicke’s area) 位於左顳葉，掌管「語言理解」；受損會說出流利但毫無意義的「語詞沙拉 (Word Salad)」。'
+      },
+      {
+        id: 'q2_5', chapterId: 'ch2', difficulty: 2,
+        question: '關於神經元「動作電位 (Action Potential)」的敘述，下列何者正確？',
+        options: [
+          '刺激強度越強，單一動作電位的振幅（電壓峰值）就越大',
+          '遵循「全有全無律 (All-or-None Law)」，一旦超越閾值即以固定強度傳導',
+          '動作電位產生時，鉀離子 (K+) 大量湧入細胞內造成去極化',
+          '髓鞘會減緩動作電位在軸突上的傳導速度'
+        ],
+        answer: 1,
+        source: '第2章 生物心理學｜神經衝動傳導機制',
+        explanation: '動作電位遵循「全有全無律」，只要去極化達到閾值，就會產生固定幅度的電位變化；刺激強度是以「發射頻率」而非「單次振幅」來編碼。',
+        confusionTip: '去極化是「鈉離子 (Na+) 內流」引起，而非鉀離子。'
+      },
+      {
+        id: 'q2_6', chapterId: 'ch2', difficulty: 2,
+        question: '若想在「不使用放射線同位素」的前提下，即時追蹤受試者進行記憶任務時大腦各區域的血氧濃度變化與活動功能，最適合選用哪種腦造影技術？',
+        options: ['電腦斷層掃描 (CT)', '正子斷層掃描 (PET)', '功能性磁振造影 (fMRI)', '結構性磁振造影 (MRI)'],
+        answer: 2,
+        source: '第2章 生物心理學｜腦造影技術比較',
+        explanation: 'fMRI 透過偵測大腦局部血氧濃度相依對比 (BOLD) 來觀察腦部即時功能活動，具有高空間解析度且無需注射放射性物質。',
+        confusionTip: 'CT 與 MRI 只能看「靜態結構」；PET 雖可看功能但需注射「放射性葡萄糖」；fMRI 兼具無輻射與動態功能造影優勢。'
+      },
+      {
+        id: 'q2_7', chapterId: 'ch2', difficulty: 3,
+        question: '在 Roger Sperry 的「裂腦 (Split-Brain)」研究中，切斷連結左右半球的胼胝體後，若在患者的「左視野」快速閃現一隻湯匙的圖片，患者會出現何種反應？',
+        options: [
+          '能口頭說出「我看到湯匙」，但無法用左手選出湯匙',
+          '無法口頭說出看到什麼，但能用左手從布幕後摸出湯匙',
+          '能口頭說出「我看到湯匙」，也能用右手選出湯匙',
+          '左右手皆無法選出，也完全無法感知任何視覺刺激'
+        ],
+        answer: 1,
+        source: '第2章 生物心理學｜大腦側化與裂腦研究',
+        explanation: '左視野訊息投射至「右腦」；右腦控制「左手」，但右腦通常缺乏語言表達中樞（位於左腦），且胼胝體已切斷無法傳給左腦，因此患者嘴上說「沒看到」，左手卻能準確選出湯匙。',
+        confusionTip: '解題關鍵路徑：左視野 → 右腦 → 左手（可執行動作）；左腦 → 語言中樞（因未收到訊號而無法說出）。'
+      },
+      {
+        id: 'q2_8', chapterId: 'ch2', difficulty: 3,
+        question: '酒精與巴比妥類鎮靜劑之所以能產生放鬆、焦慮降低甚至昏睡的效果，主要是因為它們增強了大腦中哪一種主要「抑制性」神經傳導物質的作用？',
+        options: ['麩胺酸 (Glutamate)', '伽瑪氨基丁酸 (GABA)', '多巴胺 (Dopamine)', '血清素 (Serotonin)'],
+        answer: 1,
+        source: '第2章 生物心理學｜精神藥物與神經傳導物質',
+        explanation: 'GABA 是中樞神經系統最主要的「抑制性」神經傳導物質，鎮靜劑、安眠藥與酒精皆作為 GABA 促效劑 (Agonist)，抑制神經元過度興奮。',
+        confusionTip: 'GABA 是全腦最主要的「抑制性」傳導物質；麩胺酸 (Glutamate) 則是全腦最主要的「興奮性」傳導物質，兩者正好相反。'
+      },
+
+      // ==================== 第 3 章：感覺與知覺 (8 題) ====================
+      {
+        id: 'q3_1', chapterId: 'ch3', difficulty: 1,
+        question: '在心理物理學中，受試者有 50% 的次數能夠偵測到某一微弱刺激（例如安靜房間裡 20 英尺外的手錶滴答聲）的最小刺激強度，稱為什麼？',
+        options: ['差異閾 (Difference Threshold / JND)', '絕對閾 (Absolute Threshold)', '感覺適應 (Sensory Adaptation)', '信號偵測偏誤 (Response Bias)'],
+        answer: 1,
+        source: '第3章 感覺與知覺｜心理物理學閾值',
+        explanation: '絕對閾 (Absolute Threshold) 定義為在理想條件下，有 50% 的嘗試次數能被察覺到的最小物理刺激量。',
+        confusionTip: '絕對閾是「從無到有（0 到 1）」的偵測門檻；差異閾 (JND) 則是「兩個刺激之間能察覺出不同」的最小差距。'
+      },
+      {
+        id: 'q3_2', chapterId: 'ch3', difficulty: 1,
+        question: '視網膜上的哪一種光接受器細胞主要集中於「中央窩 (Fovea)」，負責高敏銳度的細節辨識與彩色視覺？',
+        options: ['桿狀細胞 (Rods)', '錐狀細胞 (Cones)', '雙極細胞 (Bipolar Cells)', '神經節細胞 (Ganglion Cells)'],
+        answer: 1,
+        source: '第3章 感覺與知覺｜視覺結構與光接受器',
+        explanation: '錐狀細胞 (Cones) 集中於中央窩，需較強光線才能活化，負責色彩與高解析度視覺；桿狀細胞 (Rods) 分布於視網膜周邊，對微光極為敏感但無法辨色。',
+        confusionTip: '記憶口訣：Cone（錐）對 Color（色彩）與 Clear（清晰）敏感；Rod（桿）負責暗處輪廓。'
+      },
+      {
+        id: 'q3_3', chapterId: 'ch3', difficulty: 1,
+        question: '聲波的物理屬性「頻率 (Frequency)」與「振幅 (Amplitude)」，分別對應到人類聽覺的哪兩種心理經驗？',
+        options: ['響度 (Loudness) 與 音調 (Pitch)', '音調 (Pitch) 與 響度 (Loudness)', '音色 (Timbre) 與 音調 (Pitch)', '響度 (Loudness) 與 音色 (Timbre)'],
+        answer: 1,
+        source: '第3章 感覺與知覺｜聽覺物理與心理屬性',
+        explanation: '聲波頻率（赫茲 Hz）決定「音調高低 (Pitch)」；聲波振幅（分貝 dB）決定「響度大小 (Loudness)」；波形複雜度則決定「音色 (Timbre)」。',
+        confusionTip: '同樣規則也適用於光波：波長（頻率）決定色相，振幅（光強度）決定明度。'
+      },
+      {
+        id: 'q3_4', chapterId: 'ch3', difficulty: 2,
+        question: '依據「韋伯定律 (Weber’s Law)」，若你手拿 100 公克重物時，需要再加 5 公克才能察覺變重（JND = 5g）；那麼當你手拿 500 公克重物時，需要再加多少公克才能察覺變重？',
+        options: ['5 公克', '10 公克', '25 公克', '50 公克'],
+        answer: 2,
+        source: '第3章 感覺與知覺｜韋伯定律計算',
+        explanation: '韋伯定律指出差異閾與原刺激強度呈「固定比例 (ΔI / I = k)」。本題韋伯常數 k = 5 / 100 = 5%，因此 500g × 5% = 25 公克。',
+        confusionTip: '差異閾不是固定數值，而是「固定比例」！原刺激越大，需要的變化量就越大。'
+      },
+      {
+        id: 'q3_5', chapterId: 'ch3', difficulty: 2,
+        question: '當你從陽光普照的戶外走進漆黑的電影院時，起初什麼都看不見，但過了 15～20 分鐘後逐漸能看清座椅輪廓。此「暗適應 (Dark Adaptation)」歷程主要涉及下列何種生理變化？',
+        options: [
+          '錐狀細胞內的視紫質快速分解，感度大幅提升',
+          '桿狀細胞內的視紫質 (Rhodopsin) 逐漸再生，使暗視覺敏感度大幅恢復',
+          '瞳孔在 20 分鐘內持續緩慢放大至最大極限',
+          '水晶體曲度變平以增加進光量'
+        ],
+        answer: 1,
+        source: '第3章 感覺與知覺｜暗適應機制',
+        explanation: '在強光下桿狀細胞的視紫質 (Rhodopsin) 會漂白分解，進入暗處後需約 20～30 分鐘再生，才能恢復桿狀細胞的高感光度。',
+        confusionTip: '錐狀細胞適應僅需約 5～10 分鐘（曲線前半段），桿狀細胞視紫質再生則需 20～30 分鐘（曲線後半段）。'
+      },
+      {
+        id: 'q3_6', chapterId: 'ch3', difficulty: 2,
+        question: '我們能夠在閉上雙眼的情況下，準確判斷一聲響指是從「左側」還是「右側」發出，大腦主要依賴哪兩項雙耳聽覺線索？',
+        options: [
+          '骨傳導速度差與耳蝸基底膜位置差',
+          '雙耳時間差 (Interaural Time Difference) 與 雙耳強度差 (Interaural Intensity Difference)',
+          '都卜勒效應與耳廓共振頻率',
+          '聽小骨槓桿比與前庭半規管傾斜度'
+        ],
+        answer: 1,
+        source: '第3章 感覺與知覺｜聲音定位機制',
+        explanation: '右側發出的聲音會「更早」抵達右耳（時間差），且頭部會阻擋部分聲波使左耳聽到的音量「較小」（強度差/音影效應）。',
+        confusionTip: '低頻聲波波長長、易繞射，主要靠「雙耳時間差」定位；高頻聲波易被頭顱阻擋，主要靠「雙耳強度差」定位。'
+      },
+      {
+        id: 'q3_7', chapterId: 'ch3', difficulty: 3,
+        question: '「龐諾錯覺 (Ponzo Illusion)」中，兩條實際長度完全相同的水平黃線，放在兩條向遠方匯聚的鐵軌線之間時，上方黃線看起來明顯較長。此錯覺最主要反映了哪種知覺運作機制？',
+        options: [
+          '雙眼視差 (Binocular Disparity) 的神經計算錯誤',
+          '大腦誤用「線性透視」深度線索，並啟動「大小恆常性 (Size Constancy)」補償機制',
+          '視網膜側抑制 (Lateral Inhibition) 造成的邊緣對比增強',
+          '拮抗歷程理論 (Opponent-Process Theory) 的視覺後像'
+        ],
+        answer: 1,
+        source: '第3章 感覺與知覺｜深度線索與視覺錯覺',
+        explanation: '鐵軌匯聚（線性透視）讓大腦解讀上方黃線「距離更遠」；根據大小恆常性，若兩個物體視網膜成像大小相同，較遠者實際體積一定較大，大腦遂知覺上方線段更長。',
+        confusionTip: '安姆斯房間 (Ames Room) 則是刻意破壞大小恆常性的線索，讓同樣身高的人看起來一高一矮。'
+      },
+      {
+        id: 'q3_8', chapterId: 'ch3', difficulty: 3,
+        question: '「三原色理論 (Trichromatic Theory)」能完美解釋視網膜三種錐狀細胞對紅、綠、藍光波的反應，但卻無法解釋下列哪一種視覺現象（需由拮抗歷程理論補充）？',
+        options: [
+          '紅綠色盲的性聯遺傳機制',
+          '注視綠色方塊 30 秒後移開視線，在白牆上看到「紅色」負後像 (Negative Afterimage)',
+          '黑暗環境中所有物體看起來都失去色彩',
+          '混色光相加產生白光的物理原理'
+        ],
+        answer: 1,
+        source: '第3章 感覺與知覺｜色覺雙階段理論整合',
+        explanation: '負後像（盯著綠看白牆出現紅、盯著黃出現藍）是因為視網膜神經節細胞與視丘的「紅-綠、藍-黃」拮抗神經元疲乏所致，必須由 Hering 的拮抗歷程理論解釋。',
+        confusionTip: '現代色覺採「雙階段論」：第一階段在視網膜錐狀細胞（三原色論），第二階段在神經節細胞與大腦皮質（拮抗歷程論）。'
+      },
+
+      // ==================== 第 4/9 章：一生的發展 (8 題) ====================
+      {
+        id: 'q4_1', chapterId: 'ch4', difficulty: 1,
+        question: '在皮亞傑 (Jean Piaget) 的認知發展理論中，當嬰兒開始理解「即使玩具被毛毯蓋住看不見了，它依然存在」，代表嬰兒已經發展出何種重要概念？',
+        options: ['守恆概念 (Conservation)', '物體恆存 (Object Permanence)', '去自我中心 (Decentration)', '可逆性思考 (Reversibility)'],
+        answer: 1,
+        source: '第4/9章 一生的發展｜皮亞傑認知發展階段',
+        explanation: '物體恆存 (Object Permanence) 是「感覺動作期 (0～2歲)」的重要認知里程碑，約在 8 個月大左右逐漸成熟。',
+        confusionTip: '物體恆存（物體消失仍存在）屬於感覺動作期；守恆概念（水倒進高杯子水量不變）則要到「具體運思期」才具備。'
+      },
+      {
+        id: 'q4_2', chapterId: 'ch4', difficulty: 1,
+        question: '哈洛 (Harry Harlow) 著名的「恆河猴代理母猴實驗」（鐵絲母猴提供奶水 vs 絨布母猴不提供奶水）推翻了當時行為主義的哪一項假設？',
+        options: [
+          '依附關係 purely 建立在「食物餵養需求」之上，其實「接觸安慰 (Contact Comfort)」才是依附核心',
+          '靈長類動物完全不具備先天社會互動需求',
+          '幼猴只會對會發出聲音的機器產生依附',
+          '早期剝奪母愛不會對成年後的社交行為造成影響'
+        ],
+        answer: 0,
+        source: '第4/9章 一生的發展｜哈洛依附實驗',
+        explanation: '幼猴每天花約 17～18 小時緊抱溫暖柔軟的絨布母猴，僅在飢餓時短暫爬向鐵絲母猴吸奶，受驚嚇時也只奔向絨布母猴，證實了「接觸安慰」的重要性。',
+        confusionTip: '此研究為 John Bowlby 與 Mary Ainsworth 的人類依附理論奠定了關鍵的實證基礎。'
+      },
+      {
+        id: 'q4_3', chapterId: 'ch4', difficulty: 1,
+        question: '在 Ainsworth 的「陌生情境實驗 (Strange Situation)」中，當母親離開房間時嬰兒表現出難過哭泣，但當母親回來時嬰兒主動尋求擁抱並很快獲得安撫、重新開始探索玩具，這屬於哪一種依附類型？',
+        options: ['安全型依附 (Secure Attachment)', '逃避型依附 (Avoidant Attachment)', '矛盾/抗拒型依附 (Ambivalent/Resistant Attachment)', '混亂型依附 (Disorganized Attachment)'],
+        answer: 0,
+        source: '第4/9章 一生的發展｜Ainsworth 依附類型',
+        explanation: '安全型依附的嬰兒將照顧者視為「安全堡壘」，分離時會焦慮，重聚時能欣然接受安撫並迅速恢復探索行為（約佔一般樣本 60～65%）。',
+        confusionTip: '矛盾型依附在母親回來時「既想靠近又生氣推開」，極難被安撫；逃避型則對母親離開與回來都表現冷漠不理睬。'
+      },
+      {
+        id: 'q4_4', chapterId: 'ch4', difficulty: 2,
+        question: '孕婦在懷孕期間大量飲酒，可能導致胎兒出現頭部較小、人中平滑、上唇薄弱、生長遲緩及智能障礙等不可逆症狀，此臨床症候群稱為？',
+        options: ['唐氏症 (Down Syndrome)', '胎兒酒精症候群 (Fetal Alcohol Syndrome, FAS)', '苯酮尿症 (Phenylketonuria, PKU)', '新生兒戒斷症候群 (NAS)'],
+        answer: 1,
+        source: '第4/9章 一生的發展｜胎兒發育與畸胎原',
+        explanation: '酒精是最常見的畸胎原 (Teratogen) 之一，可穿透胎盤影響胎兒神經管與器官發育，引起胎兒酒精症候群 (FAS)。',
+        confusionTip: '胎兒發育三階段中，「胚胎期 (Embryonic period，第3～8週)」是主要器官系統分化的關鍵期，對畸胎原最敏感。'
+      },
+      {
+        id: 'q4_5', chapterId: 'ch4', difficulty: 2,
+        question: '在柯爾伯格 (Lawrence Kohlberg) 的道德發展理論中，一個人認為「海因茲不應該偷藥，因為偷竊違反國家法律，如果每個人都違法，社會秩序就會崩潰」，這屬於哪一個道德發展階段？',
+        options: [
+          '前習俗道德期：避罰服從取向 (Stage 1)',
+          '習俗道德期：尋求認可取向（好孩子取向，Stage 3）',
+          '習俗道德期：遵守法規與社會秩序取向 (Stage 4)',
+          '後習俗道德期：普遍倫理原則取向 (Stage 6)'
+        ],
+        answer: 2,
+        source: '第4/9章 一生的發展｜柯爾伯格道德發展六階段',
+        explanation: '強調「維護法律權威與社會整體秩序」屬於習俗道德期 (Conventional Level) 的第 4 階段（法制觀念取向）。',
+        confusionTip: '判斷柯爾伯格階段不看「贊成偷或不贊成偷」，而是看背後的「推理理由」！怕被抓關進監獄是 Stage 1，維護社會秩序則是 Stage 4。'
+      },
+      {
+        id: 'q4_6', chapterId: 'ch4', difficulty: 2,
+        question: '根據艾瑞克森 (Erik Erikson) 的心理社會發展八階段論，大學生與二十多歲年輕成人最核心的發展任務與危機為何？',
+        options: [
+          '自我認同 vs 角色混淆 (Identity vs. Role Confusion)',
+          '親密 vs 孤立 (Intimacy vs. Isolation)',
+          '生產 vs 停滯 (Generativity vs. Stagnation)',
+          '勤奮 vs 自卑 (Industry vs. Inferiority)'
+        ],
+        answer: 1,
+        source: '第4/9章 一生的發展｜艾瑞克森心理社會八階段',
+        explanation: '成年早期（約 20～40 歲）的核心危機是「親密 vs 孤立」，個體需在確立自我認同的基礎上，與他人建立深厚的友誼與親密伴侶關係。',
+        confusionTip: '青少年期 (12～19歲) 為「自我認同 vs 角色混淆」；中年期 (40～65歲) 為「生產 vs 停滯」；老年期為「自我統整 vs 絕望」。'
+      },
+      {
+        id: 'q4_7', chapterId: 'ch4', difficulty: 3,
+        question: '根據 Laura Carstensen 提出的「社會情緒選擇理論 (Socioemotional Selectivity Theory)」，為何老年人往往比年輕人擁有較少的新朋友，卻反而報告較高的人際滿意度與情緒穩定度？',
+        options: [
+          '因為老年人的杏仁核完全萎縮，喪失體驗負面情緒的能力',
+          '因為老年人知覺到「未來時間有限」，因此將動機重心從「獲取新知/擴展人脈」轉向「當下的情緒意義與核心親密關係」',
+          '因為老年人認知退化，無法記住過去不愉快的人際衝突',
+          '因為社會強制老年人退出職場，減少了競爭壓力'
+        ],
+        answer: 1,
+        source: '第4/9章 一生的發展｜老化與社會情緒選擇理論',
+        explanation: '社會情緒選擇理論指出，當人們感知「剩餘時間有限」（無論是年老或年輕人面臨生命倒數），會主動篩選社交圈，優先投資於能帶來正向情緒回饋的摯愛親友。',
+        confusionTip: '這並非被動被孤立，而是高齡者主動優化情緒體驗的適應性策略！'
+      },
+      {
+        id: 'q4_8', chapterId: 'ch4', difficulty: 3,
+        question: '在行為遺傳學研究中，若一項人格特質（例如外向性）在「同卵雙胞胎 (MZ)」之間的相關係數為 0.52，而在「異卵雙胞胎 (DZ)」之間的相關係數為 0.25，下列推論何者最合理？',
+        options: [
+          '該特質 100% 由基因決定，環境毫無影響',
+          '遺傳基因對該特質具有顯著影響，但非共享環境同樣扮演重要角色（因 MZ 相關未達 1.0）',
+          '共享家庭教養環境是造成雙胞胎相似的唯一原因',
+          '異卵雙胞胎的基因相似度高於同卵雙胞胎'
+        ],
+        answer: 1,
+        source: '第4/9章 一生的發展｜雙胞胎研究與遺傳率',
+        explanation: 'MZ 基因 100% 相同，DZ 平均 50% 相同。MZ 相關 (0.52) 顯著高於 DZ (0.25)，證明遺傳有顯著貢獻；同時因同卵雙胞胎相關未達 1.0，證明「非共享環境」亦影響巨大。',
+        confusionTip: '經典公式估算：遺傳率 h² ≈ 2 × (r_MZ - r_DZ) = 2 × (0.52 - 0.25) = 0.54 (約 54%)。'
+      },
+
+      // ==================== 第 5/6 章：學習與記憶 (8 題) ====================
+      {
+        id: 'q5_1', chapterId: 'ch5', difficulty: 1,
+        question: '在巴夫洛夫 (Pavlov) 的古典制約實驗中，原本不會引起狗流口水的「鈴聲」，在與肉粉多次配對後，單獨聽到鈴聲就能讓狗流口水。此時，單獨出現的鈴聲與狗流口水分別稱為？',
+        options: [
+          '非制約刺激 (US) 與 非制約反應 (UR)',
+          '制約刺激 (CS) 與 制約反應 (CR)',
+          '中性刺激 (NS) 與 非制約反應 (UR)',
+          '區辨刺激 (SD) 與 操作反應 (OR)'
+        ],
+        answer: 1,
+        source: '第5/6章 學習與記憶｜古典制約核心概念',
+        explanation: '經過學習配對後，原本的中性刺激變成「制約刺激 (CS)」，由 CS 單獨引發的流口水反應則稱為「制約反應 (CR)」。',
+        confusionTip: '肉粉是未經學習就能引發生理反應的 US，看到肉粉流口水是 UR；鈴聲則是經學習後的 CS，聽鈴聲流口水是 CR。'
+      },
+      {
+        id: 'q5_2', chapterId: 'ch5', difficulty: 1,
+        question: '父母為了鼓勵孩子準時完成作業，規定「只要這週每天準時寫完功課，週末就可以免除洗碗的家務一次」。這種做法在操作制約中屬於哪一種程序？',
+        options: ['正增強 (Positive Reinforcement)', '負增強 (Negative Reinforcement)', '正懲罰 (Positive Punishment)', '負懲罰 (Negative Punishment)'],
+        answer: 1,
+        source: '第5/6章 學習與記憶｜操作制約四象限',
+        explanation: '「移除厭惡刺激（免除洗碗）」，進而「增加目標行為（準時寫功課）的發生頻率」，完全符合「負增強 (Negative Reinforcement)」的定義。',
+        confusionTip: '看到「負 (Negative)」請想成數學減號「移除某事物」；看到「增強 (Reinforcement)」則是「行為增加」。負增強絕對不是懲罰！'
+      },
+      {
+        id: 'q5_3', chapterId: 'ch5', difficulty: 1,
+        question: '騎腳踏車、游泳、用筷子吃飯等不需意識刻意回憶就能流暢執行的動作技能，儲存在長期記憶的哪一個子系統中？',
+        options: ['語意記憶 (Semantic Memory)', '情節記憶 (Episodic Memory)', '程序性記憶 (Procedural Memory)', '感官記憶 (Sensory Memory)'],
+        answer: 2,
+        source: '第5/6章 學習與記憶｜長期記憶分類系統',
+        explanation: '程序性記憶 (Procedural Memory) 屬於「內隱記憶 (Implicit Memory)」，儲存在小腦與基底核，負責運動技能與習慣。',
+        confusionTip: '外顯記憶 (Explicit) 包含「語意記憶」（一般知識）與「情節記憶」（個人親身經歷事件），需依賴海馬迴提取。'
+      },
+      {
+        id: 'q5_4', chapterId: 'ch5', difficulty: 2,
+        question: '著名的失憶症患者 H.M. 因治療癲癇而切除雙側海馬迴及周邊內側顳葉後，他無法記住手術後新認識的醫生或新發生的事件，但卻能清楚記得童年的往事，也能學會新的鏡像描繪技巧。H.M. 的症狀主要是？',
+        options: [
+          '逆向失憶症 (Retrograde Amnesia)',
+          '順向失憶症 (Anterograde Amnesia)',
+          '解離性失憶症 (Dissociative Amnesia)',
+          '程序性記憶完全喪失'
+        ],
+        answer: 1,
+        source: '第5/6章 學習與記憶｜失憶症類型與腦區',
+        explanation: '海馬迴負責將短期記憶固化 (Consolidation) 為新的外顯長期記憶。受損後「無法形成新記憶」稱為順向失憶症 (Anterograde Amnesia)。',
+        confusionTip: '記憶口訣：「順向」失憶＝往「未來（順著時間軸）」無法記新事；「逆向」失憶＝往「過去（逆著時間軸）」忘記受傷前的舊記憶。'
+      },
+      {
+        id: 'q5_5', chapterId: 'ch5', difficulty: 2,
+        question: '這學期你剛換了新的手機密碼，結果當你要輸入舊密碼登入銀行 App 時，腦中卻一直浮現新密碼而導致輸入錯誤。這種「新學習的資訊干擾舊記憶提取」的現象稱為？',
+        options: ['順向干擾 (Proactive Interference)', '逆向干擾 (Retroactive Interference)', '記憶衰退 (Trace Decay)', '舌尖現象 (Tip-of-the-Tongue Phenomenon)'],
+        answer: 1,
+        source: '第5/6章 學習與記憶｜遺忘與干擾理論',
+        explanation: '新的資訊（新密碼）回頭干擾舊的資訊（舊密碼），稱為「逆向干擾 (Retroactive Interference)」。',
+        confusionTip: '口訣：「順」＝舊干擾新（順著時間干擾）；「逆」＝新干擾舊（逆著時間干擾）。看「誰是兇手」來命名！'
+      },
+      {
+        id: 'q5_6', chapterId: 'ch5', difficulty: 2,
+        question: '在班杜拉 (Albert Bandura) 的「波波娃實驗 (Bobo Doll Experiment)」中，看過成人攻擊充氣娃娃卻「受到懲罰」的兒童，起初並未模仿攻擊行為；但當研究人員提供貼紙獎勵請他們示範成人做過什麼動作時，這群兒童立刻精準重現了所有攻擊動作。此結果說明了？',
+        options: [
+          '學習 (Learning) 與 行為表現 (Performance) 是兩個不同的歷程',
+          '沒有直接增強物就不可能產生任何觀察學習',
+          '懲罰能徹底消除兒童腦中的攻擊基模',
+          '兒童只能模仿與自己同性別的楷模'
+        ],
+        answer: 0,
+        source: '第5/6章 學習與記憶｜班杜拉社會學習論',
+        explanation: '這證明了「潛伏學習 / 學習與表現的區分」：兒童其實已經透過觀察學會了行為（習得），只是因為替代性懲罰而暫時抑制不表現出來，一旦誘因出現便會展現。',
+        confusionTip: '觀察學習四階段：注意 (Attention) → 保留 (Retention) → 動作再生 (Reproduction) → 動機 (Motivation)。'
+      },
+      {
+        id: 'q5_7', chapterId: 'ch5', difficulty: 3,
+        question: '小鴨破殼而出後，會把第一眼看到的移動物體（無論是母鴨、洛倫茲博士或移動的紙箱）視為母親並緊緊跟隨，且此學習僅限於孵化後數小時內完成。這種結合先天遺傳傾向與關鍵期學習的現象稱為？',
+        options: ['先備反應 (Preparedness)', '銘印 (Imprinting)', '高階制約 (Higher-Order Conditioning)', '潛伏學習 (Latent Learning)'],
+        answer: 1,
+        source: '第5/6章 學習與記憶｜演化與生物限制對學習的影響',
+        explanation: '動物行為學家 Konrad Lorenz 所研究的「銘印 (Imprinting)」，是指某些鳥類在孵化後的特定「關鍵期 (Critical Period)」內迅速建立依附跟隨的本能學習機制。',
+        confusionTip: '先備反應 (Preparedness, Seligman) 則是指生物演化出對特定危險（如蛇、蜘蛛、變質食物）更容易建立恐懼制約的傾向。'
+      },
+      {
+        id: 'q5_8', chapterId: 'ch5', difficulty: 3,
+        question: '在操作制約的「部分增強時制 (Partial Reinforcement Schedules)」中，哪一種時制最能產生「高且穩定」的反應速率，且最不容易發生消弱（例如賭場吃角子老虎機）？',
+        options: [
+          '固定時距 (Fixed-Interval, FI)',
+          '變動時距 (Variable-Interval, VI)',
+          '固定比率 (Fixed-Ratio, FR)',
+          '變動比率 (Variable-Ratio, VR)'
+        ],
+        answer: 3,
+        source: '第5/6章 學習與記憶｜增強時制與抗消弱性',
+        explanation: '變動比率 (VR) 依據不可預測的反應次數給予獎勵，因為受試者永遠不知道「下一次會不會中獎」，因此反應速率極高且極難消弱。',
+        confusionTip: '「比率 (Ratio)」看行為次數（做越多賺越多，速度最快）；「時距 (Interval)」看時間經過（如期末考前才抱佛腳屬於 FI 扇貝效應）。'
+      },
+
+      // ==================== 第 8/10 章：人際吸引力與愛情 (8 題) ====================
+      {
+        id: 'q6_1', chapterId: 'ch6', difficulty: 1,
+        question: '即使我們沒有刻意去記憶，僅僅因為反覆接觸某首流行歌曲或某位同學的臉孔，就會讓我們對該事物的好感度隨接觸次數增加而提升。此心理現象稱為？',
+        options: ['出醜效果 (Pratfall Effect)', '單純曝光效果 (Mere Exposure Effect)', '月暈效應 (Halo Effect)', '對比效果 (Contrast Effect)'],
+        answer: 1,
+        source: '第8/10章 人際吸引力與愛情｜人際吸引法則',
+        explanation: 'Robert Zajonc 提出的「單純曝光效果 (Mere Exposure Effect)」指出，熟悉感會降低不確定性與防衛，單純反覆曝光即可提升喜愛度。',
+        confusionTip: '單純曝光效果的前提是「最初的印象並非極度厭惡」；若一開始就極度討厭某人，常見面反而會更煩躁。'
+      },
+      {
+        id: 'q6_2', chapterId: 'ch6', difficulty: 1,
+        question: '根據 Aronson 的「出醜效果 (Pratfall Effect)」研究，一位在眾人眼中能力極為出眾的學霸，在不小心把咖啡灑在自己身上（犯了無傷大雅的小錯誤）之後，大家對他的喜愛度會如何變化？',
+        options: ['喜愛度顯著提升（變得更平易近人）', '喜愛度大幅下降（被視為無能）', '完全沒有任何變化', '僅在同性之間喜愛度下降'],
+        answer: 0,
+        source: '第8/10章 人際吸引力與愛情｜出醜效果',
+        explanation: '能力極高的人偶爾犯點小錯，會讓人覺得他真實、有人情味且沒有距離感，喜愛度反而上升；但若是原本能力平庸的人犯同樣錯誤，喜愛度則會下降！',
+        confusionTip: '出醜效果有前提條件：必須是「原本就被認為很有能力」的人，出醜才會加分！'
+      },
+      {
+        id: 'q6_3', chapterId: 'ch6', difficulty: 1,
+        question: '在史坦伯格 (Robert Sternberg) 的「愛情三角理論 (Triangular Theory of Love)」中，愛情由哪三個基本成分構成？',
+        options: [
+          '信任、尊重、包容',
+          '親密 (Intimacy)、激情 (Passion)、承諾 (Commitment)',
+          '吸引、依附、利他',
+          '安全感、自主性、胜任感'
+        ],
+        answer: 1,
+        source: '第8/10章 人際吸引力與愛情｜Sternberg 愛情三角理論',
+        explanation: '愛情三角的三個頂點為：親密（情感連結與溫暖）、激情（生理吸引與浪漫衝動）、承諾（決定愛對方並維繫關係的認知決定）。',
+        confusionTip: '三者兼具稱為「完美之愛 (Consummate Love)」；只有親密＋承諾而無激情則稱為「伴侶之愛 (Companionate Love)」。'
+      },
+      {
+        id: 'q6_4', chapterId: 'ch6', difficulty: 2,
+        question: '海德 (Fritz Heider) 的「平衡理論 (Balance Theory)」探討 P（個人）、O（他人）與 X（某態度對象）之間的三角關係。下列哪一種組合處於「不平衡 (Imbalanced)」狀態，容易引發心理不適與態度改變？',
+        options: [
+          '你很喜歡你的好友 (+)，且你們兩人都討厭同一個教授 (-, -)',
+          '你很喜歡你的好友 (+)，你非常喜歡某部電影 (+)，但你的好友卻極度討厭該電影 (-)',
+          '你討厭某個政客 (-)，某位你討厭的同學 (-) 卻非常支持該政客 (+)',
+          '你喜歡你的伴侶 (+)，且你們都熱愛同一家咖啡廳 (+, +)'
+        ],
+        answer: 1,
+        source: '第8/10章 人際吸引力與愛情｜海德平衡理論',
+        explanation: '平衡理論計算三條邊正負號的乘積：(+1) × (+1) × (-1) = -1（負數代表不平衡）。好朋友之間對重要事物看法相反會產生認知不平衡壓力。',
+        confusionTip: '速算口訣：三個符號相乘為「正數」（三個正，或一正兩負，即「敵人的敵人是朋友」）就是平衡狀態！'
+      },
+      {
+        id: 'q6_5', chapterId: 'ch6', difficulty: 2,
+        question: '在研究「關係歸因 (Relationship Attribution)」時，幸福美滿的伴侶與陷入苦惱的伴侶對彼此行為的歸因模式截然不同。幸福伴侶面對對方的「負向行為（如忘記紀念日）」時，通常會採用何種「關係增進歸因」？',
+        options: [
+          '內在、穩定、普遍歸因（「他本質就是個自私不體貼的人」）',
+          '外在、不穩定、特定歸因（「他這週剛好期中考太忙，只是這次疏忽」）',
+          '內在、穩定、特定歸因（「他只對我的事情不用心」）',
+          '外在、穩定、普遍歸因（「所有伴侶在一起久了都會這樣」）'
+        ],
+        answer: 1,
+        source: '第8/10章 人際吸引力與愛情｜關係增進 vs 苦惱持續歸因',
+        explanation: '「關係增進歸因」會放大伴侶優點（內在、穩定），並為伴侶的偶發過失尋找情境理由（外在、不穩定、特定）；苦惱持續歸因則正好完全相反。',
+        confusionTip: '這與個人的「自利偏誤」很像，只是對象擴展到了自己珍視的親密伴侶身上！'
+      },
+      {
+        id: 'q6_6', chapterId: 'ch6', difficulty: 2,
+        question: '某位成人受試者在親密關係量表上得分顯示：「對自我抱持負向看法（覺得自己不值得被愛），對伴侶抱持正向看法（渴望極度親近但整天擔心被拋棄）」。根據 Bartholomew 的四分類模型，這屬於哪種成人依附風格？',
+        options: [
+          '安全型 (Secure)',
+          '焦慮-矛盾/沉迷型 (Preoccupied / Anxious)',
+          '排除-逃避型 (Dismissing-Avoidant)',
+          '恐懼-逃避型 (Fearful-Avoidant)'
+        ],
+        answer: 1,
+        source: '第8/10章 人際吸引力與愛情｜成人依附風格',
+        explanation: '自我模型負向＋他人模型正向＝焦慮沉迷型 (Preoccupied)，特徵是極度渴望親密、對被拋棄高度敏感，常出現過度黏人或情緒勒索行為。',
+        confusionTip: '排除逃避型是「自我正向＋他人負向」（覺得自己很好，不需要親密關係）；恐懼逃避型則是「自我負向＋他人負向」。'
+      },
+      {
+        id: 'q6_7', chapterId: 'ch6', difficulty: 3,
+        question: '當男性受試者剛看完一集充滿絕世美女模特兒的電視節目後，再請他評估自己現實生活中女友的外貌吸引力時，評分往往會顯著下降。此現象主要是由哪一種社會認知偏誤所致？',
+        options: [
+          '外貌輻射效果 (Radiation Effect)',
+          '對比效果 (Contrast Effect)',
+          '匹配假說 (Matching Hypothesis)',
+          '狂熱式愛情錯覺 (Passionate Love Illusion)'
+        ],
+        answer: 1,
+        source: '第8/10章 人際吸引力與愛情｜外貌吸引力與對比效果',
+        explanation: '先接觸極端高標準的參照點（模特兒），會使隨后評估一般標準的對象時感覺落差變大、評價降低，這就是「對比效果 (Contrast Effect)」。',
+        confusionTip: '外貌「輻射效果 (Radiation Effect)」則是指一個人與外貌極具吸引力的人走在一起時，旁人對該人的評價也會連帶提高（沾光效應）。'
+      },
+      {
+        id: 'q6_8', chapterId: 'ch6', difficulty: 3,
+        question: 'Aron 等人提出的「自我擴展模型 (Self-Expansion Model)」以兩個圓圈（代表自己與伴侶）的重疊程度（IOS 量表）來測量親密感，並指出長期伴侶要克服關係「厭煩感 (Boredom)」最有效的方式為何？',
+        options: [
+          '保持一成不變的日常例行公事以維持最大安全感',
+          '共同參與新奇、具挑戰性且令人興奮的活動（激發正向自我擴展）',
+          '刻意製造嫉妒與衝突以維持激情',
+          '減少彼此交集圓的重疊面積以保持神祕感'
+        ],
+        answer: 1,
+        source: '第8/10章 人際吸引力與愛情｜自我擴展與關係厭煩感',
+        explanation: '自我擴展理論指出，關係初期激情來自快速認識新事物與擴展自我；隨著時間推移，唯有一起體驗「新奇且具激發性的活動」，才能持續擴大交集圓並消除厭煩感。',
+        confusionTip: '注意是「新奇且令人興奮的活動」，若只是單純花更多時間一起做日常瑣事（如一起看電視），並無法有效降低關係厭煩感。'
+      },
+
+      // ==================== 第 10 章：社會心理學 (8 題) ====================
+      {
+        id: 'q7_1', chapterId: 'ch7', difficulty: 1,
+        question: '在 Festinger 與 Carlsmith 經典的「認知失調 (Cognitive Dissonance)」實驗中，受試者做完極度無聊的轉木釘工作後，被要求對下一位受試者說謊「這個實驗非常有趣」。請問哪一組受試者在事後真的改變態度，認為實驗「其實蠻有趣的」？',
+        options: [
+          '獲得 20 美元報酬的受試者',
+          '獲得 1 美元報酬的受試者',
+          '沒有說謊的控制組受試者',
+          '獲得 20 美元與 1 美元的受試者改變幅度完全相同'
+        ],
+        answer: 1,
+        source: '第10章 社會心理學｜認知失調理論實驗',
+        explanation: '20 美元組有足夠的外在理由（「我是為了 20 美元才說謊」），不會產生認知失調；1 美元組外在理由不足（不充分理由效應），為了消除「我很誠實卻為區區 1 美元說謊」的失調感，只好說服自己「那實驗其實還不錯」。',
+        confusionTip: '這是違反傳統增強理論（報酬越高改變越大）的經典反直覺發現：外在誘因越少，內在態度改變越大！'
+      },
+      {
+        id: 'q7_2', chapterId: 'ch7', difficulty: 1,
+        question: '在路上看到一位陌生人闖紅燈差點撞到你，你立刻在心中大罵：「這個人真是個自私又沒公德心的糟糕駕駛！」卻完全沒有考慮他可能是因為家人突發重病正趕往醫院。這種歸因偏誤稱為？',
+        options: [
+          '自利偏誤 (Self-Serving Bias)',
+          '基本歸因謬誤 (Fundamental Attribution Error, FAE)',
+          '自我設限 (Self-Handicapping)',
+          '團體思考 (Groupthink)'
+        ],
+        answer: 1,
+        source: '第10章 社會心理學｜歸因理論與偏誤',
+        explanation: '基本歸因謬誤 (FAE) 是指我們在解釋「他人的行為」時，傾向高估其內在人格特質（性格差），而低估外在情境因素（趕往醫院）的影響。',
+        confusionTip: '若再進一步比較「別人闖紅燈（我歸因於他人格差）」vs「我自己闖紅燈（我歸因於我剛好趕時間）」，則稱為「行為者-觀察者偏誤 (Actor-Observer Bias)」。'
+      },
+      {
+        id: 'q7_3', chapterId: 'ch7', difficulty: 1,
+        question: '在 Solomon Asch 的「線段長度判斷從眾實驗」中，研究發現當暗樁（假受試者）的人數增加到幾人時，真受試者的從眾率就會達到高峰且趨於穩定？',
+        options: ['1 人', '3 至 4 人（魔術數字 3）', '10 人', '15 人以上'],
+        answer: 1,
+        source: '第10章 社會心理學｜Asch 從眾實驗',
+        explanation: 'Asch 發現多數派人數從 1 人增至 3 人時從眾率急劇上升（魔術數字 3），超過 3～4 人後即使增加到 15 人，從眾率也不會再顯著增加。',
+        confusionTip: '另一個關鍵發現：只要暗樁中出現「1 位異議者（盟友）」說出正確答案，真受試者的從眾率就會暴跌約 80%！'
+      },
+      {
+        id: 'q7_4', chapterId: 'ch7', difficulty: 2,
+        question: '一名學生在期末考前一晚不去讀書，反而通宵打電動並到處跟同學說「我昨晚都沒睡，今天肯定考砸」。這麼做是為了考差時能歸咎於「沒睡飽」而非「能力不足」。此防衛策略稱為？',
+        options: ['自我設限 (Self-Handicapping)', '社會性懶散 (Social Loafing)', '認知失調 (Cognitive Dissonance)', '去個人化 (Deindividuation)'],
+        answer: 0,
+        source: '第10章 社會心理學｜自我概念與自尊維護',
+        explanation: '自我設限 (Self-Handicapping) 是指個體在表現前刻意製造障礙或藉口，這樣失敗時可以保護自尊（歸因於障礙），萬一成功則更顯得自己天資聰穎。',
+        confusionTip: '自我設限發生在「結果揭曉之前」主動製造藉口；自利偏誤 (Self-Serving Bias) 則發生在「結果揭曉之後」將成功歸因於自己、失敗歸因於外在。'
+      },
+      {
+        id: 'q7_5', chapterId: 'ch7', difficulty: 2,
+        question: '一位業務員先向你提出一個非常誇張的要求：「請問您願意每週固定捐款 3,000 元支持流浪動物嗎？」在你拒絕後，他立刻退一步說：「沒關係，那您願意只買一張 50 元的愛心明信片嗎？」結果你點頭答應了。這種順從策略稱為？',
+        options: [
+          '腳在門檻裡 (Foot-in-the-Door Technique)',
+          '以退為進 / 門在臉上 (Door-in-the-Face Technique)',
+          '變化球策略 (Low-Ball Technique)',
+          '還有更多策略 (That’s-Not-All Technique)'
+        ],
+        answer: 1,
+        source: '第10章 社會心理學｜順從與說服策略',
+        explanation: '「以退為進 (Door-in-the-face)」先提出必然被拒的大要求，再退讓成真正想達成的小要求，利用「互惠規範 (Reciprocity Norm)」讓對方不好意思再拒絕。',
+        confusionTip: '四種順從策略必考區分：小→大是「腳在門檻裡」；大→小是「以退為進」；答應後才加價/抽掉優惠是「變化球」；對方還沒決定前主動加贈品/降價是「還有更多」。'
+      },
+      {
+        id: 'q7_6', chapterId: 'ch7', difficulty: 2,
+        question: '拔河比賽時，當團隊人數從 2 人增加到 8 人，研究發現每個人平均出力的程度反而比單獨拔河時明顯下降。此現象稱為什麼？最有效的解決方法為何？',
+        options: [
+          '社會助長 (Social Facilitation)；增加觀眾人數',
+          '社會性懶散 (Social Loafing)；讓每個人的個別貢獻能被單獨評估與辨識',
+          '去個人化 (Deindividuation)；讓所有成員穿上統一制服',
+          '團體極化 (Group Polarization)；指派權威領導者'
+        ],
+        answer: 1,
+        source: '第10章 社會心理學｜團體動力學',
+        explanation: '社會性懶散 (Social Loafing) 發生在團體共同完成一項任務且個人努力無法被單獨衡量時（責任分散）；只要讓個別績效可被評估，懶散就會消失。',
+        confusionTip: '社會助長 (Social Facilitation) 是指別人在場觀看時，會提升「簡單/熟練任務」的表現，但會損害「困難/不熟練任務」的表現（Zajonc 驅力理論）。'
+      },
+      {
+        id: 'q7_7', chapterId: 'ch7', difficulty: 3,
+        question: 'Irving Janis 分析美國豬玀灣事件與挑戰者號太空梭災難時，提出「團體思考 (Groupthink)」的概念。下列哪一項「不是」促使團體思考發生的典型條件？',
+        options: [
+          '高度凝聚力的團體且與外界意見隔絕',
+          '強勢且一開始就表明立場的指令型領導者',
+          '團體內部設有專門唱反調的「魔鬼代言人 (Devil’s Advocate)」制度',
+          '團體面臨高度外部壓力且缺乏系統化的決策評估程序'
+        ],
+        answer: 2,
+        source: '第10章 社會心理學｜團體決策偏誤',
+        explanation: '指派「魔鬼代言人 (Devil’s Advocate)」刻意提出反對意見與批判，正是「預防與打破」團體思考最有效的策略，而非促成因素。',
+        confusionTip: '注意區分「團體思考 (Groupthink)」與「團體極化 (Group Polarization)」：前者是為了和諧而壓抑異議導致愚蠢決策；後者是討論後團體原本的傾向變得更加極端。'
+      },
+      {
+        id: 'q7_8', chapterId: 'ch7', difficulty: 3,
+        question: '在 Stanley Milgram 的經典「電擊服從實驗」中，當實驗者穿著白袍命令受試者繼續按下高達 450 伏特的電擊按鈕（即使隔壁房間的學習者已尖叫後陷入沉默），最終仍有高達多少比例的普通民眾服從到底？',
+        options: ['約 12%', '約 35%', '約 65%', '約 92%'],
+        answer: 2,
+        source: '第10章 社會心理學｜權威服從實驗',
+        explanation: '儘管精神科醫師事前預測只有不到 1% 的人會按到 450 伏特，實際結果卻有高達約 65% 的受試者完全服從權威指令到底，展現了情境與權威的驚人力量。',
+        confusionTip: '若「權威者離開實驗室改用電話下令」或「受害者與受試者同處一室甚至需手按手電擊」，服從率皆會顯著下降。'
+      },
+
+      // ==================== 第 11 章：動機與情緒 (8 題) ====================
+      {
+        id: 'q8_1', chapterId: 'ch8', difficulty: 1,
+        question: '大腦下視丘 (Hypothalamus) 中有兩個調控進食行為的關鍵區域。若實驗破壞大鼠的「下視丘腹內側區 (VMH，飽食中樞)」，大鼠會出現何種行為變化？',
+        options: [
+          '完全拒絕進食，最終餓死（厭食症候群）',
+          '瘋狂暴食，體重暴增至正常大鼠的兩三倍（肥胖症候群）',
+          '僅飲水增加但進食量完全不變',
+          '喪失味覺辨識能力'
+        ],
+        answer: 1,
+        source: '第11章 動機與情緒｜生理動機與進食中樞',
+        explanation: '下視丘腹內側區 (VMH) 是「飽食中樞（煞車）」，破壞後大鼠無法感到飽足而暴食肥胖；外側下視丘 (LH) 則是「飢餓中樞（油門）」，破壞後會絕食。',
+        confusionTip: '記憶口訣：LH (Lateral) = L 飢餓（餓到瘦成 L 型）；VMH (Ventromedial) = V 飽食（煞車壞掉變胖）。'
+      },
+      {
+        id: 'q8_2', chapterId: 'ch8', difficulty: 1,
+        question: '根據「耶基斯-多德森定律 (Yerkes-Dodson Law)」，生理激發度 (Arousal) 與作業表現之間呈現倒 U 型關係。若你明天要考一科「非常困難且複雜」的微積分期末考，最適合你的最佳激發水準應該落在哪裡？',
+        options: ['極高的激發水準（極度焦慮亢奮）', '偏低至適度的激發水準（保持冷靜專注）', '完全睡眠狀態（激發度為零）', '難度不影響最佳激發水準'],
+        answer: 1,
+        source: '第11章 動機與情緒｜激發理論與倒U曲線',
+        explanation: '耶基斯-多德森定律指出：任務越「困難複雜」，最佳表現所需的激發水準越「偏低」；任務越「簡單機械」（如百米衝刺），最佳激發水準則越「偏高」。',
+        confusionTip: '別只記「適度激發最好」，考試常考「任務難度」對倒 U 曲線頂點左右移動的調節作用！'
+      },
+      {
+        id: 'q8_3', chapterId: 'ch8', difficulty: 1,
+        question: 'Deci 與 Ryan 提出的「自我決定論 (Self-Determination Theory, SDT)」認為，要激發人類最高品質的「內在動機 (Intrinsic Motivation)」，必須滿足哪三項基本心理需求？',
+        options: [
+          '生理需求、安全需求、尊重需求',
+          '自主性 (Autonomy)、胜任感 (Competence)、關係感 (Relatedness)',
+          '親密、激情、承諾',
+          '成就需求、權力需求、親和需求'
+        ],
+        answer: 1,
+        source: '第11章 動機與情緒｜自我決定論',
+        explanation: '自我決定論三大核心需求為：自主性（感覺行為出於自我選擇）、胜任感（感覺自己有能力達成目標）、關係感（感覺與他人有溫暖連結）。',
+        confusionTip: '若對原本出於內在興趣的活動（如畫畫）給予過多控制性的外在金錢獎勵，反而會削弱內在動機，此稱為「過度辯證效應 (Overjustification Effect)」。'
+      },
+      {
+        id: 'q8_4', chapterId: 'ch8', difficulty: 2,
+        question: '在心理學的情緒理論中，「當你在森林裡看到一隻大黑熊，你先產生心跳加速、發抖與拔腿狂奔的生理反應，大腦察覺到這些身體變化後，你才感受到『我很害怕』」。這是哪一個理論的主張？',
+        options: [
+          '坎農-巴德理論 (Cannon-Bard Theory)',
+          '詹姆斯-蘭格理論 (James-Lange Theory)',
+          '沙赫特-辛格二因論 (Schachter-Singer Two-Factor Theory)',
+          '普拉奇克情緒輪理論 (Plutchik’s Wheel)'
+        ],
+        answer: 1,
+        source: '第11章 動機與情緒｜三大情緒理論比較',
+        explanation: 'James-Lange 理論反轉常識，認為「刺激 → 生理反應 → 情緒主觀體驗」（我們不是因為難過才哭，而是因為哭了才感到難過）。',
+        confusionTip: 'Cannon-Bard 認為生理反應與情緒體驗「同時獨立發生」；Schachter-Singer 二因論則強調「生理激發 ＋ 認知標籤」缺一不可。'
+      },
+      {
+        id: 'q8_5', chapterId: 'ch8', difficulty: 2,
+        question: '根據 Solomon 的「動機對抗歷程理論 (Opponent-Process Theory of Motivation)」，為什麼長期吸毒成癮者後來施打相同劑量時，不再像第一次那樣感到極度欣快，停藥時卻會經歷比初期痛苦許多的戒斷症狀？',
+        options: [
+          '因為正向的「a 歷程」隨重複刺激而大幅增強',
+          '因為負向的「b 歷程（對抗歷程）」隨著重複暴露變得啟動更快、強度更大且消退更慢',
+          '因為下視丘飽食中樞永久受損',
+          '因為大腦完全停止分泌多巴胺'
+        ],
+        answer: 1,
+        source: '第11章 動機與情緒｜動機對抗歷程理論',
+        explanation: '對抗歷程理論指出，任何偏離恆定的情緒反應（a 歷程）都會誘發相反的代償反應（b 歷程）。重複使用後，a 歷程不變，但 b 歷程變強變快，導致快感抵銷、戒斷劇烈。',
+        confusionTip: '此理論也能解釋高空跳傘老手：跳前恐懼 (a) 減弱，跳完後的狂喜與解脫感 (b) 卻變得無比強烈！'
+      },
+      {
+        id: 'q8_6', chapterId: 'ch8', difficulty: 2,
+        question: '在「情緒環狀模型 (Circumplex Model of Affect)」中，所有人類情緒都可以定位在兩個正交向度構成的二維平面上，這兩個核心向度分別為何？',
+        options: [
+          '先天 vs 後天',
+          '效價 (Valence：正向愉悅 vs 負向不快) 與 激發度 (Arousal：高能量 vs 低能量)',
+          '理性評估 vs 直覺反應',
+          '內向性 vs 外向性'
+        ],
+        answer: 1,
+        source: '第11章 動機與情緒｜情緒結構模型',
+        explanation: 'Russell 的情緒環狀模型以「效價 (Valence)」為水平軸、「激發度 (Arousal)」為垂直軸；例如「興奮」是高效價高激發，「平靜」是高效價低激發，「憂鬱」是低效價低激發。',
+        confusionTip: 'Plutchik 情緒輪則提出 8 種基本情緒（喜悅、信任、恐懼、驚訝、悲傷、厭惡、憤怒、期待），並認為複雜情緒由相鄰基本情緒混合而成。'
+      },
+      {
+        id: 'q8_7', chapterId: 'ch8', difficulty: 3,
+        question: '在 Schachter 與 Singer 的經典「腎上腺素注射實驗」中，受試者被注射腎上腺素後，若「事先被告知藥物會引起心跳加速與手抖的副作用」，再將他們放入表現出極度憤怒的暗樁旁邊，受試者會出現何種反應？',
+        options: [
+          '立刻跟著暗樁一起變得非常憤怒',
+          '不會感染憤怒情緒，因為他們能將生理激發合理歸因於「藥物副作用」',
+          '感到極度欣快並開始大笑',
+          '陷入深層睡眠狀態'
+        ],
+        answer: 1,
+        source: '第11章 動機與情緒｜沙赫特-辛格二因論實驗',
+        explanation: '二因論核心在於「無明確解釋的生理激發」才會促使人們向環境尋找認知標籤；當受試者已知激發來自藥物，便不需借用環境情緒來解釋，因此不受暗樁影響。',
+        confusionTip: '著名的「吊橋實驗 (Dutton & Aron)」也是二因論的經典應用：男性誤把走吊橋的心跳加速錯誤歸因 (Misattribution of Arousal) 為對女研究員的心動！'
+      },
+      {
+        id: 'q8_8', chapterId: 'ch8', difficulty: 3,
+        question: '一家頂級外商公司開出百萬年薪錄取了你，但要求你必須外派到治安極差、氣候惡劣且遠離親友的偏遠地區工作三年。這一份工作同時具有極大吸引力與極大排斥力，在動機衝突分類中屬於？',
+        options: [
+          '雙趨衝突 (Approach-Approach Conflict)',
+          '雙避衝突 (Avoidance-Avoidance Conflict)',
+          '單一趨避衝突 (Single Approach-Avoidance Conflict)',
+          '雙重趨避衝突 (Double Approach-Avoidance Conflict)'
+        ],
+        answer: 2,
+        source: '第11章 動機與情緒｜動機衝突類型',
+        explanation: '針對「同一個目標（這份工作）」同時產生想接近（高薪）又想逃避（環境惡劣）的矛盾心理，稱為「單一趨避衝突 (Approach-Avoidance Conflict)」。',
+        confusionTip: '若是在「兩個都各有優缺點的選項之間二選一」（如選台大離家遠 vs 選家鄉大學資源較少），才稱為「雙重趨避衝突 (Double Approach-Avoidance)」。'
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 3. 應用程式狀態管理與適性演算法引擎
+     * ============================================================================
+     */
+    const STORAGE_KEY = 'nccu_psych_adaptive_state_v1';
+
+    const defaultState = {
+      hasTakenDiagnostic: false,
+      totalQuizzes: 0,
+      totalAnswered: 0,
+      totalCorrect: 0,
+      // 各章節表現統計 { ch1: { attempted: 0, correct: 0, weight: 1.0 }, ... }
+      chapterStats: {},
+      // 各難度表現統計 { 1: { attempted: 0, correct: 0 }, 2: ..., 3: ... }
+      difficultyStats: {
+        1: { attempted: 0, correct: 0 },
+        2: { attempted: 0, correct: 0 },
+        3: { attempted: 0, correct: 0 }
+      },
+      // 錯題紀錄陣列 [{ questionId, userAnswer, timestamp, mastered: false, wrongCount: 1 }]
+      mistakes: [],
+      // 已做過的題目 ID 歷史（用於降低重複出題率）
+      seenQuestionIds: []
+    };
+
+    // 初始化章節統計
+    CHAPTERS.forEach(ch => {
+      defaultState.chapterStats[ch.id] = { attempted: 0, correct: 0, weight: 1.0 };
+    });
+
+    const app = {
+      state: null,
+      currentView: 'home',
+      // 測驗進行中狀態
+      quiz: {
+        active: false,
+        mode: 'diagnostic', // 'diagnostic' | 'adaptive' | 'custom' | 'mistake_review'
+        title: '',
+        questions: [],
+        currentIndex: 0,
+        answers: [], // { questionId, selectedIndex, isCorrect }
+        answeredCurrent: false,
+        selectedOption: null
+      },
+
+      init() {
+        this.loadState();
+        this.updateHeaderBadges();
+        this.navigate('home');
+      },
+
+      loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            this.state = { ...defaultState, ...parsed };
+            // 確保所有章節鍵值皆存在
+            CHAPTERS.forEach(ch => {
+              if (!this.state.chapterStats[ch.id]) {
+                this.state.chapterStats[ch.id] = { attempted: 0, correct: 0, weight: 1.0 };
+              }
+            });
+          } else {
+            this.state = JSON.parse(JSON.stringify(defaultState));
+          }
+        } catch (e) {
+          console.error('讀取學習紀錄失敗，使用預設狀態', e);
+          this.state = JSON.parse(JSON.stringify(defaultState));
+        }
+      },
+
+      saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+          this.updateHeaderBadges();
+        } catch (e) {
+          console.error('儲存學習紀錄失敗', e);
+        }
+      },
+
+      // 計算使用者心理學實力等級
+      calculateRank() {
+        if (this.state.totalAnswered === 0) {
+          return { title: '尚未施測', subtitle: '請先進行水準前測以評估實力', badgeColor: 'bg-slate-100 text-slate-600' };
+        }
+        const acc = this.state.totalCorrect / this.state.totalAnswered;
+        const hardAcc = this.state.difficultyStats[3].attempted > 0
+          ? (this.state.difficultyStats[3].correct / this.state.difficultyStats[3].attempted)
+          : acc;
+        const composite = acc * 0.7 + hardAcc * 0.3;
+
+        if (composite >= 0.88 && this.state.totalAnswered >= 12) {
+          return { title: 'Lv.5 心智大師 (Mind Master)', subtitle: '觀念極為通透，已具備期末考頂標實力！', badgeColor: 'bg-indigo-100 text-indigo-800' };
+        } else if (composite >= 0.75) {
+          return { title: 'Lv.4 認知分析師 (Cognitive Analyst)', subtitle: '核心理論掌握穩固，針對少數易混淆細節微調即可滿分。', badgeColor: 'bg-sage-100 text-sage-700' };
+        } else if (composite >= 0.60) {
+          return { title: 'Lv.3 行為觀察家 (Behavior Observer)', subtitle: '基礎概念良好，但在進階應用與跨章節比較上仍有提升空間。', badgeColor: 'bg-sky-100 text-sky-800' };
+        } else if (composite >= 0.45) {
+          return { title: 'Lv.2 意識探索者 (Consciousness Explorer)', subtitle: '正在建立心理學知識地圖，建議先複習錯題本與核心定義。', badgeColor: 'bg-amber-100 text-amber-800' };
+        } else {
+          return { title: 'Lv.1 心理學見習生 (Psych Apprentice)', subtitle: '剛起步暖身中！透過適性弱點測驗逐步攻克各章考點吧。', badgeColor: 'bg-rose-100 text-rose-800' };
+        }
+      },
+
+      // 取得弱點章節排序（按掌握度由低到高）
+      getWeakestChapters() {
+        return CHAPTERS.map(ch => {
+          const stat = this.state.chapterStats[ch.id];
+          const accuracy = stat.attempted > 0 ? Math.round((stat.correct / stat.attempted) * 100) : null;
+          // 計算綜合弱點分數（越低越弱）
+          const score = stat.attempted > 0 ? (stat.correct / stat.attempted) : 0.5;
+          return {
+            ...ch,
+            attempted: stat.attempted,
+            correct: stat.correct,
+            accuracy,
+            score,
+            weight: stat.weight
+          };
+        }).sort((a, b) => a.score - b.score);
+      },
+
+      updateHeaderBadges() {
+        const unmasteredCount = this.state.mistakes.filter(m => !m.mastered).length;
+        const countEl = document.getElementById('nav-mistake-count');
+        if (countEl) {
+          countEl.textContent = unmasteredCount;
+          countEl.className = unmasteredCount > 0
+            ? 'px-2 py-0.5 text-xs rounded-full bg-rose-100 text-rose-700 font-bold'
+            : 'px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-500 font-semibold';
+        }
+
+        const rank = this.calculateRank();
+        const levelEl = document.getElementById('nav-level-badge');
+        if (levelEl) {
+          levelEl.textContent = rank.title.split(' ')[0] + (rank.title.split(' ')[1] ? ' ' + rank.title.split(' ')[1] : '');
+          levelEl.className = `hidden md:inline-block px-2.5 py-0.5 text-xs rounded-full font-semibold ${rank.badgeColor}`;
+        }
+      },
+
+      navigate(view) {
+        this.currentView = view;
+        // 更新導覽列按鈕樣式
+        ['home', 'dashboard', 'mistakes'].forEach(v => {
+          const btn = document.getElementById(`nav-${v}`);
+          if (btn) {
+            if (v === view && !this.quiz.active) {
+              btn.className = 'nav-btn px-3 py-2 rounded-xl text-sm font-semibold bg-studio-indigo text-white shadow-xs transition-colors flex items-center gap-1.5';
+            } else {
+              btn.className = 'nav-btn px-3 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-cream-200/70 transition-colors flex items-center gap-1.5';
+            }
+          }
+        });
+
+        if (view !== 'quiz') {
+          this.quiz.active = false;
+        }
+
+        const main = document.getElementById('app-main');
+        main.innerHTML = '';
+
+        if (view === 'home') this.renderHome(main);
+        else if (view === 'dashboard') this.renderDashboard(main);
+        else if (view === 'mistakes') this.renderMistakes(main);
+        else if (view === 'quiz') this.renderQuiz(main);
+        else if (view === 'summary') this.renderQuizSummary(main);
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      /**
+       * ============================================================================
+       * 4. 適性出題演算法 (Diagnostic / Adaptive / Custom / Mistake Review)
+       * ============================================================================
+       */
+      startDiagnosticQuiz() {
+        // 水準前測：12 題，涵蓋所有 8 大章節，難度由 1★ (4題) -> 2★ (5題) -> 3★ (3題) 漸進
+        const selected = [];
+        const usedIds = new Set();
+
+        const pickFromPool = (pool, count) => {
+          const shuffled = [...pool].sort(() => Math.random() - 0.5);
+          for (const q of shuffled) {
+            if (!usedIds.has(q.id) && selected.length < count) {
+              selected.push(q);
+              usedIds.add(q.id);
+            }
+          }
+        };
+
+        // 先確保每章至少有 1 題（共 8 題），難度分佈平衡
+        const chaptersShuffled = [...CHAPTERS].sort(() => Math.random() - 0.5);
+        chaptersShuffled.forEach((ch, idx) => {
+          const targetDiff = idx < 3 ? 1 : (idx < 6 ? 2 : 3);
+          const pool = QUESTION_BANK.filter(q => q.chapterId === ch.id && q.difficulty === targetDiff);
+          if (pool.length > 0) {
+            const q = pool[Math.floor(Math.random() * pool.length)];
+            selected.push(q);
+            usedIds.add(q.id);
+          }
+        });
+
+        // 補足至 12 題
+        pickFromPool(QUESTION_BANK.filter(q => q.difficulty === 1), 10);
+        pickFromPool(QUESTION_BANK.filter(q => q.difficulty === 2), 11);
+        pickFromPool(QUESTION_BANK.filter(q => q.difficulty === 3), 12);
+
+        // 依照難度 1 -> 2 -> 3 排序，讓學生體驗階段式漸進挑戰
+        selected.sort((a, b) => a.difficulty - b.difficulty);
+
+        this.launchQuiz({
+          mode: 'diagnostic',
+          title: '全單元水準前測（適性診斷測驗）',
+          questions: selected
+        });
+      },
+
+      startAdaptiveQuiz() {
+        // 針對性強化測驗（10 題）：70% 集中於弱點章節與未搞懂錯題相似觀念，30% 維持其他章節手感
+        const totalTarget = 10;
+        const weakTargetCount = 7;
+        const weakestChapters = this.getWeakestChapters();
+        // 取最弱的前 3 個章節作為弱點池
+        const weakChapterIds = new Set(weakestChapters.slice(0, 3).map(c => c.id));
+        const unmasteredIds = new Set(this.state.mistakes.filter(m => !m.mastered).map(m => m.questionId));
+        const seenSet = new Set(this.state.seenQuestionIds);
+
+        // 根據目前整體正確率動態調整難度配比
+        const overallAcc = this.state.totalAnswered > 0 ? (this.state.totalCorrect / this.state.totalAnswered) : 0.6;
+        let preferredDiffs = [1, 2, 3];
+        if (overallAcc >= 0.78) {
+          preferredDiffs = [2, 3, 3, 2, 1]; // 高水準者多出進階與困難題
+        } else if (overallAcc <= 0.50) {
+          preferredDiffs = [1, 1, 2, 2, 3]; // 基礎待加強者多出入門與進階題鞏固信心
+        }
+
+        // 計算每道題目的抽題權重分數
+        const scoredPool = QUESTION_BANK.map(q => {
+          let score = Math.random() * 15; // 基礎隨機擾動
+          const isWeakCh = weakChapterIds.has(q.chapterId);
+          if (isWeakCh) score += 45;
+          if (unmasteredIds.has(q.id)) score += 35; // 曾經答錯且尚未標記搞懂的題目高機率再現
+          if (!seenSet.has(q.id)) score += 30; // 優先給予沒做過的新題目，避免一直重複
+          if (preferredDiffs.includes(q.difficulty)) score += 12;
+          return { q, score, isWeakCh };
+        }).sort((a, b) => b.score - a.score);
+
+        const selected = [];
+        const usedIds = new Set();
+
+        // 1. 先從弱點章節抽取 7 題
+        for (const item of scoredPool) {
+          if (item.isWeakCh && !usedIds.has(item.q.id) && selected.length < weakTargetCount) {
+            selected.push(item.q);
+            usedIds.add(item.q.id);
+          }
+        }
+
+        // 2. 再從其他章節抽取 3 題維持手感
+        for (const item of scoredPool) {
+          if (!item.isWeakCh && !usedIds.has(item.q.id) && selected.length < totalTarget) {
+            selected.push(item.q);
+            usedIds.add(item.q.id);
+          }
+        }
+
+        // 若仍不足 10 題則補足
+        for (const item of scoredPool) {
+          if (!usedIds.has(item.q.id) && selected.length < totalTarget) {
+            selected.push(item.q);
+            usedIds.add(item.q.id);
+          }
+        }
+
+        // 難度漸進排列
+        selected.sort((a, b) => a.difficulty - b.difficulty);
+
+        const weakNames = weakestChapters.slice(0, 3).map(c => c.code).join('、');
+        this.launchQuiz({
+          mode: 'adaptive',
+          title: `針對性弱點強化測驗（重點聚焦：${weakNames}）`,
+          questions: selected
+        });
+      },
+
+      startCustomChapterQuiz(chapterId) {
+        const ch = CHAPTERS.find(c => c.id === chapterId);
+        if (!ch) return;
+        const pool = QUESTION_BANK.filter(q => q.chapterId === chapterId);
+        // 依難度 1 -> 2 -> 3 排序，讓學生完整練完該章節 8 題精選
+        const ordered = [...pool].sort((a, b) => a.difficulty - b.difficulty || Math.random() - 0.5);
+
+        this.launchQuiz({
+          mode: 'custom',
+          title: `單章精熟練習：${ch.code} ${ch.title}`,
+          questions: ordered
+        });
+      },
+
+      launchQuiz({ mode, title, questions }) {
+        this.quiz = {
+          active: true,
+          mode,
+          title,
+          questions,
+          currentIndex: 0,
+          answers: [],
+          answeredCurrent: false,
+          selectedOption: null
+        };
+        this.navigate('quiz');
+      },
+
+      submitAnswer(optionIndex) {
+        if (this.quiz.answeredCurrent) return;
+        const currentQ = this.quiz.questions[this.quiz.currentIndex];
+        const isCorrect = optionIndex === currentQ.answer;
+
+        this.quiz.answeredCurrent = true;
+        this.quiz.selectedOption = optionIndex;
+        this.quiz.answers.push({
+          questionId: currentQ.id,
+          chapterId: currentQ.chapterId,
+          difficulty: currentQ.difficulty,
+          selectedIndex: optionIndex,
+          isCorrect
+        });
+
+        // 即時更新全域學習統計與錯題庫
+        this.state.totalAnswered += 1;
+        if (isCorrect) this.state.totalCorrect += 1;
+
+        const chStat = this.state.chapterStats[currentQ.chapterId];
+        chStat.attempted += 1;
+        if (isCorrect) {
+          chStat.correct += 1;
+          chStat.weight = Math.max(0.5, chStat.weight * 0.9);
+        } else {
+          chStat.weight = Math.min(3.0, chStat.weight * 1.25);
+        }
+
+        const diffStat = this.state.difficultyStats[currentQ.difficulty];
+        diffStat.attempted += 1;
+        if (isCorrect) diffStat.correct += 1;
+
+        if (!this.state.seenQuestionIds.includes(currentQ.id)) {
+          this.state.seenQuestionIds.push(currentQ.id);
+        }
+
+        // 處理錯題紀錄
+        const existingMistakeIdx = this.state.mistakes.findIndex(m => m.questionId === currentQ.id);
+        if (!isCorrect) {
+          if (existingMistakeIdx > -1) {
+            this.state.mistakes[existingMistakeIdx].userAnswer = optionIndex;
+            this.state.mistakes[existingMistakeIdx].timestamp = Date.now();
+            this.state.mistakes[existingMistakeIdx].mastered = false;
+            this.state.mistakes[existingMistakeIdx].wrongCount += 1;
+          } else {
+            this.state.mistakes.unshift({
+              questionId: currentQ.id,
+              userAnswer: optionIndex,
+              timestamp: Date.now(),
+              mastered: false,
+              wrongCount: 1
+            });
+          }
+        }
+
+        this.saveState();
+        this.renderQuiz(document.getElementById('app-main'));
+      },
+
+      nextQuestion() {
+        if (this.quiz.currentIndex < this.quiz.questions.length - 1) {
+          this.quiz.currentIndex += 1;
+          this.quiz.answeredCurrent = false;
+          this.quiz.selectedOption = null;
+          this.renderQuiz(document.getElementById('app-main'));
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          // 測驗結束
+          if (this.quiz.mode === 'diagnostic') {
+            this.state.hasTakenDiagnostic = true;
+          }
+          this.state.totalQuizzes += 1;
+          this.quiz.active = false;
+          this.saveState();
+          this.navigate('summary');
+        }
+      },
+
+      toggleMistakeMastered(questionId) {
+        const item = this.state.mistakes.find(m => m.questionId === questionId);
+        if (item) {
+          item.mastered = !item.mastered;
+          this.saveState();
+          if (this.currentView === 'mistakes') {
+            this.renderMistakes(document.getElementById('app-main'));
+          } else if (this.currentView === 'summary') {
+            this.renderQuizSummary(document.getElementById('app-main'));
+          }
+        }
+      },
+
+      /**
+       * ============================================================================
+       * 5. 視圖渲染：首頁 / 簡報知識庫總覽
+       * ============================================================================
+       */
+      renderHome(container) {
+        const rank = this.calculateRank();
+        const unmasteredCount = this.state.mistakes.filter(m => !m.mastered).length;
+        const overallAcc = this.state.totalAnswered > 0
+          ? Math.round((this.state.totalCorrect / this.state.totalAnswered) * 100)
+          : 0;
+
+        container.innerHTML = `
+          <div class="fade-in space-y-8">
+            <!-- Hero 主視覺與學習控制台 -->
+            <section class="studio-card rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-white via-cream-50 to-studio-indigoLight/50 relative overflow-hidden">
+              <div class="max-w-3xl relative z-10">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sage-100 text-sage-700 text-xs font-semibold mb-4">
+                  <span>● 已匯入政大心理系孫蒨如老師授課簡報</span>
+                  <span>·</span>
+                  <span>8 大核心單元 / 64 道精選試題</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 tracking-tight mb-3">
+                  普通心理學期末考適性複習系統
+                </h2>
+                <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
+                  系統會依據你的作答表現動態分析八大章節掌握度，自動提高「弱點章節」與「錯題觀念」的出題權重，搭配階段式難度（入門 → 進階 → 困難）助你高效衝刺期末考。
+                </p>
+
+                <!-- 行動按鈕區 -->
+                <div class="flex flex-wrap items-center gap-3">
+                  <button onclick="app.startDiagnosticQuiz()" class="px-5 py-3 rounded-2xl bg-studio-indigo hover:bg-studio-indigoDark text-white font-semibold text-sm shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer">
+                    <span>${this.state.hasTakenDiagnostic ? '重新進行水準前測（12題）' : '開始水準前測（適性診斷 12 題）'}</span>
+                    <span>→</span>
+                  </button>
+
+                  ${this.state.totalAnswered > 0 ? `
+                    <button onclick="app.startAdaptiveQuiz()" class="px-5 py-3 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-semibold text-sm shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer">
+                      <span>⚡ 針對性弱點強化測驗（10題）</span>
+                    </button>
+                  ` : ''}
+
+                  ${unmasteredCount > 0 ? `
+                    <button onclick="app.navigate('mistakes')" class="px-4 py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-sm transition-all flex items-center gap-2 cursor-pointer">
+                      <span>復習待搞懂錯題 (${unmasteredCount})</span>
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+
+              <!-- 學習狀態快覽條 -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-8 pt-6 border-t border-cream-200/80">
+                <div class="bg-white/80 rounded-2xl p-3.5 border border-cream-200">
+                  <div class="text-xs text-slate-500 mb-1">目前實力評等</div>
+                  <div class="font-bold text-sm text-studio-indigo truncate">${rank.title}</div>
+                </div>
+                <div class="bg-white/80 rounded-2xl p-3.5 border border-cream-200">
+                  <div class="text-xs text-slate-500 mb-1">累計作答題數</div>
+                  <div class="font-bold text-lg text-slate-800">${this.state.totalAnswered} <span class="text-xs font-normal text-slate-500">題</span></div>
+                </div>
+                <div class="bg-white/80 rounded-2xl p-3.5 border border-cream-200">
+                  <div class="text-xs text-slate-500 mb-1">整體平均正確率</div>
+                  <div class="font-bold text-lg text-sage-600">${this.state.totalAnswered > 0 ? overallAcc + '%' : '—'}</div>
+                </div>
+                <div class="bg-white/80 rounded-2xl p-3.5 border border-cream-200">
+                  <div class="text-xs text-slate-500 mb-1">待複習錯題數</div>
+                  <div class="font-bold text-lg ${unmasteredCount > 0 ? 'text-rose-600' : 'text-slate-700'}">${unmasteredCount} <span class="text-xs font-normal text-slate-500">題</span></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 八大核心單元知識地圖 -->
+            <section>
+              <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
+                <div>
+                  <h3 class="text-xl font-bold text-slate-800">簡報核心單元知識地圖</h3>
+                  <p class="text-sm text-slate-500">檢視各章節期末考重點架構，或點擊「單章練習」進行針對性特訓</p>
+                </div>
+                <button onclick="app.navigate('dashboard')" class="text-sm font-semibold text-studio-indigo hover:underline self-start sm:self-auto">
+                  查看完整能力雷達與弱點分析 →
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                ${CHAPTERS.map(ch => {
+                  const stat = this.state.chapterStats[ch.id];
+                  const acc = stat.attempted > 0 ? Math.round((stat.correct / stat.attempted) * 100) : null;
+                  let statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-500">尚未練習</span>`;
+                  if (acc !== null) {
+                    if (acc >= 80) statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">掌握度 ${acc}%</span>`;
+                    else if (acc >= 60) statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">掌握度 ${acc}%</span>`;
+                    else statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">弱點警告 ${acc}%</span>`;
+                  }
+
+                  return `
+                    <div class="studio-card studio-card-hover rounded-2xl p-5 flex flex-col justify-between">
+                      <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                          <span class="px-3 py-1 rounded-xl text-xs font-bold" style="background-color: ${ch.bgLight}; color: ${ch.color};">
+                            ${ch.code}
+                          </span>
+                          ${statusBadge}
+                        </div>
+                        <h4 class="text-lg font-bold text-slate-800 mb-1.5">${ch.title}</h4>
+                        <p class="text-xs text-slate-500 mb-4 leading-relaxed">${ch.summary}</p>
+
+                        <!-- 核心考點清單 -->
+                        <div class="bg-cream-50 rounded-xl p-3.5 border border-cream-200/70 space-y-2 mb-4">
+                          <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${ch.color};"></span>
+                            <span>簡報核心考點架構：</span>
+                          </div>
+                          <ul class="space-y-1.5">
+                            ${ch.topics.map(t => `
+                              <li class="text-xs text-slate-600 leading-relaxed pl-3 relative before:content-['•'] before:absolute before:left-0 before:text-slate-400">
+                                ${t}
+                              </li>
+                            `).join('')}
+                          </ul>
+                        </div>
+                      </div>
+
+                      <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                        <span class="text-xs text-slate-400">已練 ${stat.attempted} 題 · 題庫 8 題</span>
+                        <button onclick="app.startCustomChapterQuiz('${ch.id}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer" style="background-color: ${ch.bgLight}; color: ${ch.color};">
+                          單章練習（8題）→
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+          </div>
+        `;
+      },
+
+      /**
+       * ============================================================================
+       * 6. 視圖渲染：階段式測驗引擎
+       * ============================================================================
+       */
+      renderQuiz(container) {
+        const q = this.quiz.questions[this.quiz.currentIndex];
+        const ch = CHAPTERS.find(c => c.id === q.chapterId);
+        const total = this.quiz.questions.length;
+        const progress = Math.round(((this.quiz.currentIndex + (this.quiz.answeredCurrent ? 1 : 0)) / total) * 100);
+
+        const diffConfig = {
+          1: { label: '★ 入門基礎', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+          2: { label: '★★ 進階應用', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+          3: { label: '★★★ 困難整合', cls: 'bg-rose-50 text-rose-700 border-rose-200' }
+        }[q.difficulty];
+
+        const optionLetters = ['A', 'B', 'C', 'D'];
+
+        container.innerHTML = `
+          <div class="max-w-3xl mx-auto fade-in space-y-5">
+            <!-- 頂部測驗資訊與進度條 -->
+            <div class="studio-card rounded-2xl p-4 sm:p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                  <button onclick="app.confirmExitQuiz()" class="text-xs text-slate-500 hover:text-slate-800 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
+                    ✕ 結束測驗
+                  </button>
+                  <span class="text-sm font-bold text-slate-700">${this.quiz.title}</span>
+                </div>
+                <span class="text-sm font-bold text-studio-indigo">
+                  第 ${this.quiz.currentIndex + 1} / ${total} 題
+                </span>
+              </div>
+              <div class="w-full h-2.5 bg-cream-200 rounded-full overflow-hidden">
+                <div class="h-full bg-studio-indigo transition-all duration-300 rounded-full" style="width: ${progress}%"></div>
+              </div>
+            </div>
+
+            <!-- 題目主卡片 -->
+            <div class="studio-card rounded-3xl p-6 sm:p-8">
+              <!-- 標籤列 -->
+              <div class="flex flex-wrap items-center gap-2 mb-4">
+                <span class="px-3 py-1 rounded-xl text-xs font-bold" style="background-color: ${ch.bgLight}; color: ${ch.color};">
+                  ${ch.code} ${ch.title.split(' ')[0]}
+                </span>
+                <span class="px-3 py-1 rounded-xl text-xs font-semibold border ${diffConfig.cls}">
+                  ${diffConfig.label}
+                </span>
+                <span class="text-xs text-slate-400 ml-auto hidden sm:inline">考點出處：${q.source}</span>
+              </div>
+
+              <!-- 題幹 -->
+              <h3 class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed mb-6">
+                ${q.question}
+              </h3>
+
+              <!-- 四個選項按鈕 -->
+              <div class="space-y-3">
+                ${q.options.map((opt, idx) => {
+                  let btnStyle = 'bg-cream-50/70 hover:bg-studio-indigoLight/60 border-cream-200 text-slate-700';
+                  let badgeStyle = 'bg-white text-slate-600 border-slate-200';
+                  let iconHtml = '';
+
+                  if (this.quiz.answeredCurrent) {
+                    if (idx === q.answer) {
+                      btnStyle = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-semibold ring-2 ring-emerald-500/20';
+                      badgeStyle = 'bg-emerald-600 text-white border-emerald-600';
+                      iconHtml = '<span class="ml-auto text-emerald-600 font-bold text-sm">✓ 正確答案</span>';
+                    } else if (idx === this.quiz.selectedOption) {
+                      btnStyle = 'bg-rose-50 border-rose-400 text-rose-950';
+                      badgeStyle = 'bg-rose-500 text-white border-rose-500';
+                      iconHtml = '<span class="ml-auto text-rose-600 font-bold text-sm">✕ 你的選擇</span>';
+                    } else {
+                      btnStyle = 'bg-slate-50/60 border-slate-200 text-slate-400 opacity-70';
+                    }
+                  }
+
+                  return `
+                    <button
+                      onclick="app.submitAnswer(${idx})"
+                      ${this.quiz.answeredCurrent ? 'disabled' : ''}
+                      class="w-full text-left p-4 rounded-2xl border-2 transition-all flex items-center gap-3.5 ${btnStyle} ${!this.quiz.answeredCurrent ? 'cursor-pointer active:scale-[0.99]' : 'cursor-default'}"
+                    >
+                      <span class="w-8 h-8 rounded-xl border flex items-center justify-center font-bold text-sm shrink-0 ${badgeStyle}">
+                        ${optionLetters[idx]}
+                      </span>
+                      <span class="text-sm sm:text-base leading-snug">${opt}</span>
+                      ${iconHtml}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- 作答後即時回饋與觀念解析 -->
+              ${this.quiz.answeredCurrent ? `
+                <div class="mt-6 pt-6 border-t border-slate-100 fade-in space-y-4">
+                  <div class="p-4 sm:p-5 rounded-2xl ${this.quiz.selectedOption === q.answer ? 'bg-emerald-50/80 border border-emerald-200' : 'bg-rose-50/80 border border-rose-200'}">
+                    <div class="flex items-center gap-2 font-bold text-sm mb-2 ${this.quiz.selectedOption === q.answer ? 'text-emerald-800' : 'text-rose-800'}">
+                      <span>${this.quiz.selectedOption === q.answer ? '🎉 答對了！觀念非常清晰' : '💡 答錯沒關係，已自動收錄至錯題本'}</span>
+                    </div>
+                    <p class="text-sm text-slate-700 leading-relaxed mb-3">
+                      <span class="font-bold text-slate-900">【簡報觀念解析】</span>${q.explanation}
+                    </p>
+                    <div class="p-3 rounded-xl bg-white/80 border border-slate-200/80 text-xs text-slate-600 leading-relaxed">
+                      <span class="font-bold text-amber-700">⚡ 易混淆提醒：</span>${q.confusionTip}
+                    </div>
+                  </div>
+
+                  <div class="flex justify-end">
+                    <button onclick="app.nextQuestion()" class="px-6 py-3 rounded-2xl bg-studio-indigo hover:bg-studio-indigoDark text-white font-semibold text-sm shadow-md transition-all flex items-center gap-2 cursor-pointer">
+                      <span>${this.quiz.currentIndex < total - 1 ? '下一題' : '查看本次測驗診斷報告'}</span>
+                      <span>→</span>
+                    </button>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      },
+
+      confirmExitQuiz() {
+        this.showModal({
+          title: '確定要提前結束測驗嗎？',
+          desc: '目前已作答的題目與錯題紀錄均已自動儲存，你可以隨時在弱點診斷或錯題本中檢視。',
+          actions: [
+            { label: '繼續作答', primary: false, onClick: () => this.closeModal() },
+            { label: '結束並返回首頁', primary: true, onClick: () => { this.closeModal(); this.navigate('home'); } }
+          ]
+        });
+      },
+
+      /**
+       * ============================================================================
+       * 7. 視圖渲染：測驗後總結與一鍵進入錯題專屬複習
+       * ============================================================================
+       */
+      renderQuizSummary(container) {
+        const answers = this.quiz.answers;
+        const total = answers.length;
+        const correctCount = answers.filter(a => a.isCorrect).length;
+        const scorePct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+        const wrongAnswers = answers.filter(a => !a.isCorrect);
+        const rank = this.calculateRank();
+        const weakestChapters = this.getWeakestChapters().slice(0, 3);
+
+        container.innerHTML = `
+          <div class="max-w-4xl mx-auto fade-in space-y-6">
+            <!-- 成績總覽卡片 -->
+            <div class="studio-card rounded-3xl p-6 sm:p-8 text-center bg-gradient-to-b from-white to-cream-50">
+              <div class="inline-block px-3.5 py-1 rounded-full text-xs font-bold mb-3 ${rank.badgeColor}">
+                當前評等：${rank.title}
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-2">測驗完成！</h2>
+              <p class="text-sm text-slate-500 mb-6">${this.quiz.title}</p>
+
+              <div class="flex justify-center items-baseline gap-2 mb-2">
+                <span class="text-5xl sm:text-6xl font-extrabold text-studio-indigo">${scorePct}</span>
+                <span class="text-xl font-bold text-slate-400">%</span>
+              </div>
+              <p class="text-sm font-medium text-slate-600 mb-8">
+                共 ${total} 題，答對 <span class="text-emerald-600 font-bold">${correctCount}</span> 題，答錯 <span class="text-rose-600 font-bold">${wrongAnswers.length}</span> 題
+              </p>
+
+              <!-- 行動決策按鈕 -->
+              <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="app.startAdaptiveQuiz()" class="px-6 py-3.5 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-semibold text-sm shadow-md transition-all cursor-pointer">
+                  ⚡ 開始下一次針對性強化測驗（70% 聚焦弱點）
+                </button>
+                <button onclick="app.navigate('dashboard')" class="px-5 py-3.5 rounded-2xl bg-studio-indigo hover:bg-studio-indigoDark text-white font-semibold text-sm shadow-sm transition-all cursor-pointer">
+                  📊 查看完整能力雷達圖
+                </button>
+                <button onclick="app.navigate('home')" class="px-5 py-3.5 rounded-2xl bg-white hover:bg-cream-100 text-slate-700 border border-cream-200 font-semibold text-sm transition-all cursor-pointer">
+                  返回知識庫首頁
+                </button>
+              </div>
+            </div>
+
+            <!-- 若有答錯題目：錯題專屬深度複習區塊 -->
+            ${wrongAnswers.length > 0 ? `
+              <div class="studio-card rounded-3xl p-6 sm:p-8 border-rose-200 bg-rose-50/30">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                  <div>
+                    <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">本次錯題專屬深度複習</span>
+                    <h3 class="text-xl font-bold text-slate-800 mt-2">立即釐清這 ${wrongAnswers.length} 道易錯考點</h3>
+                  </div>
+                  <button onclick="app.navigate('mistakes')" class="text-sm font-semibold text-rose-700 hover:underline self-start sm:self-auto cursor-pointer">
+                    前往完整錯題本管理 →
+                  </button>
+                </div>
+
+                <div class="space-y-4">
+                  ${wrongAnswers.map((wa, idx) => {
+                    const q = QUESTION_BANK.find(item => item.id === wa.questionId);
+                    const ch = CHAPTERS.find(c => c.id === q.chapterId);
+                    const mistakeRecord = this.state.mistakes.find(m => m.questionId === q.id);
+                    const isMastered = mistakeRecord ? mistakeRecord.mastered : false;
+                    const letters = ['A', 'B', 'C', 'D'];
+
+                    return `
+                      <div class="bg-white rounded-2xl p-5 border border-rose-200/80 shadow-xs space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold" style="background-color: ${ch.bgLight}; color: ${ch.color};">${ch.code}</span>
+                            <span class="text-xs text-slate-400">${q.source}</span>
+                          </div>
+                          <button onclick="app.toggleMistakeMastered('${q.id}')" class="px-3 py-1 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${isMastered ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700'}">
+                            ${isMastered ? '✓ 已標記搞懂' : '○ 標記為已搞懂'}
+                          </button>
+                        </div>
+
+                        <p class="font-bold text-slate-800 text-sm sm:text-base">${idx + 1}. ${q.question}</p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                          <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800">
+                            <span class="font-bold">你的選項：</span>(${letters[wa.selectedIndex]}) ${q.options[wa.selectedIndex]}
+                          </div>
+                          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800">
+                            <span class="font-bold">正確答案：</span>(${letters[q.answer]}) ${q.options[q.answer]}
+                          </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-cream-50 border border-cream-200 text-xs sm:text-sm text-slate-700 space-y-1.5">
+                          <p><span class="font-bold text-studio-indigo">【觀念解析】</span>${q.explanation}</p>
+                          <p class="text-amber-800"><span class="font-bold">【易混淆比較】</span>${q.confusionTip}</p>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : `
+              <div class="studio-card rounded-3xl p-6 text-center bg-emerald-50/50 border-emerald-200">
+                <div class="text-3xl mb-2">🏆</div>
+                <h3 class="text-lg font-bold text-emerald-900">太神啦！本次測驗全數答對，零錯題！</h3>
+                <p class="text-sm text-emerald-700 mt-1">系統已自動調升你的難度權重，建議挑戰下一輪高難度適性題組。</p>
+              </div>
+            `}
+
+            <!-- Top 3 最需加強的弱點領域提示 -->
+            <div class="studio-card rounded-3xl p-6">
+              <h3 class="text-base font-bold text-slate-800 mb-3">🎯 系統演算法為你鎖定的下一輪優先補強領域</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                ${weakestChapters.map((wc, i) => `
+                  <div class="p-4 rounded-2xl bg-cream-50 border border-cream-200">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="text-xs font-bold text-rose-600">弱點順位 #${i + 1}</span>
+                      <span class="text-xs font-semibold text-slate-500">${wc.accuracy !== null ? '正確率 ' + wc.accuracy + '%' : '尚未施測'}</span>
+                    </div>
+                    <div class="font-bold text-sm text-slate-800">${wc.code} ${wc.title.split(' ')[0]}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      /**
+       * ============================================================================
+       * 8. 視圖渲染：弱點分析儀表板（純 SVG 八邊形能力雷達圖 + 難度長條分析）
+       * ============================================================================
+       */
+      renderDashboard(container) {
+        const rank = this.calculateRank();
+        const weakestChapters = this.getWeakestChapters();
+        const overallAcc = this.state.totalAnswered > 0
+          ? Math.round((this.state.totalCorrect / this.state.totalAnswered) * 100)
+          : 0;
+
+        // 產生純 SVG 八大章節能力雷達圖
+        const radarSvg = this.buildRadarChartSVG();
+
+        container.innerHTML = `
+          <div class="fade-in space-y-6">
+            <!-- 頂部能力評等橫幅 -->
+            <div class="studio-card rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 bg-gradient-to-r from-white via-cream-50 to-sage-50">
+              <div class="space-y-2">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold ${rank.badgeColor}">
+                  <span>心理學實力診斷報告</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">${rank.title}</h2>
+                <p class="text-sm text-slate-600">${rank.subtitle}</p>
+              </div>
+              <div class="flex flex-wrap gap-3 shrink-0">
+                <button onclick="app.startAdaptiveQuiz()" class="px-5 py-3 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-semibold text-sm shadow-md transition-all cursor-pointer">
+                  ⚡ 啟動適性弱點強化測驗
+                </button>
+              </div>
+            </div>
+
+            <!-- 雷達圖與難度掌握度雙欄 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <!-- 左側：八大核心單元能力雷達圖 (SVG) -->
+              <div class="lg:col-span-7 studio-card rounded-3xl p-6 flex flex-col items-center justify-between">
+                <div class="w-full flex items-center justify-between mb-2">
+                  <div>
+                    <h3 class="text-lg font-bold text-slate-800">八大核心章節能力雷達圖</h3>
+                    <p class="text-xs text-slate-500">涵蓋政大普通心理學期末考完整範圍（滿分 100%）</p>
+                  </div>
+                  <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-studio-indigoLight text-studio-indigo">
+                    總正確率 ${overallAcc}%
+                  </span>
+                </div>
+                <div class="w-full max-w-md my-2 flex items-center justify-center">
+                  ${radarSvg}
+                </div>
+                <p class="text-xs text-slate-400 text-center">註：尚未作答之章節預設基準線為 50%，作答後將即時更新真實掌握度。</p>
+              </div>
+
+              <!-- 右側：三階段難度掌握度 + Top 弱點診斷建議 -->
+              <div class="lg:col-span-5 space-y-6 flex flex-col justify-between">
+                <!-- 難度掌握度分析 -->
+                <div class="studio-card rounded-3xl p-6">
+                  <h3 class="text-lg font-bold text-slate-800 mb-1">三階段難度掌握度</h3>
+                  <p class="text-xs text-slate-500 mb-5">系統會依據你的高難度題表現動態調整出題難度配比</p>
+
+                  <div class="space-y-4">
+                    ${[
+                      { level: 1, name: '★ 入門基礎題（核心定義與專有名詞）', barColor: 'bg-emerald-500' },
+                      { level: 2, name: '★★ 進階應用題（實驗設計與情境判斷）', barColor: 'bg-amber-500' },
+                      { level: 3, name: '★★★ 困難整合題（跨理論比較與深度推理）', barColor: 'bg-rose-500' }
+                    ].map(d => {
+                      const stat = this.state.difficultyStats[d.level];
+                      const pct = stat.attempted > 0 ? Math.round((stat.correct / stat.attempted) * 100) : 0;
+                      return `
+                        <div>
+                          <div class="flex justify-between text-xs font-semibold mb-1.5">
+                            <span class="text-slate-700">${d.name}</span>
+                            <span class="text-slate-600">${stat.attempted > 0 ? `${pct}% (${stat.correct}/${stat.attempted})` : '尚無紀錄'}</span>
+                          </div>
+                          <div class="w-full h-2.5 bg-cream-200 rounded-full overflow-hidden">
+                            <div class="h-full ${d.barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <!-- Top 3 最需加強的弱點領域 -->
+                <div class="studio-card rounded-3xl p-6 bg-amber-50/40 border-amber-200/80 flex-1">
+                  <h3 class="text-lg font-bold text-slate-800 mb-1">🔍 Top 3 最需加強的弱點領域</h3>
+                  <p class="text-xs text-slate-500 mb-4">下一次適性測驗將自動配置 70% 題目於以下章節</p>
+
+                  <div class="space-y-3">
+                    ${weakestChapters.slice(0, 3).map((wc, idx) => `
+                      <div class="bg-white rounded-2xl p-3.5 border border-amber-200/70 flex items-center justify-between gap-3">
+                        <div>
+                          <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 text-xs font-bold">#${idx + 1}</span>
+                            <span class="font-bold text-sm text-slate-800">${wc.code} ${wc.title.split(' ')[0]}</span>
+                          </div>
+                          <p class="text-xs text-slate-500 mt-1 line-clamp-1">${wc.summary}</p>
+                        </div>
+                        <div class="text-right shrink-0">
+                          <div class="text-sm font-bold ${wc.accuracy !== null && wc.accuracy < 60 ? 'text-rose-600' : 'text-slate-700'}">
+                            ${wc.accuracy !== null ? wc.accuracy + '%' : '待測'}
+                          </div>
+                          <button onclick="app.startCustomChapterQuiz('${wc.id}')" class="text-xs text-studio-indigo font-semibold hover:underline cursor-pointer">
+                            單章特訓
+                          </button>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 各章節詳細數據明細表 -->
+            <div class="studio-card rounded-3xl p-6">
+              <h3 class="text-lg font-bold text-slate-800 mb-4">各章節作答統計與權重明細</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-cream-200 text-xs text-slate-500">
+                      <th class="py-3 px-3">章節單元</th>
+                      <th class="py-3 px-3">已作答 / 題庫</th>
+                      <th class="py-3 px-3">答對題數</th>
+                      <th class="py-3 px-3">掌握正確率</th>
+                      <th class="py-3 px-3">適性出題權重</th>
+                      <th class="py-3 px-3 text-right">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-sm">
+                    ${CHAPTERS.map(ch => {
+                      const stat = this.state.chapterStats[ch.id];
+                      const acc = stat.attempted > 0 ? Math.round((stat.correct / stat.attempted) * 100) : null;
+                      return `
+                        <tr class="hover:bg-cream-50/60">
+                          <td class="py-3.5 px-3 font-semibold text-slate-800">${ch.code} ${ch.title}</td>
+                          <td class="py-3.5 px-3 text-slate-600">${stat.attempted} / 8 題</td>
+                          <td class="py-3.5 px-3 text-slate-600">${stat.correct} 題</td>
+                          <td class="py-3.5 px-3">
+                            ${acc !== null
+                              ? `<span class="font-bold ${acc >= 75 ? 'text-emerald-600' : acc >= 50 ? 'text-amber-600' : 'text-rose-600'}">${acc}%</span>`
+                              : `<span class="text-slate-400 text-xs">尚未施測</span>`}
+                          </td>
+                          <td class="py-3.5 px-3">
+                            <span class="px-2 py-0.5 rounded-md text-xs font-mono ${stat.weight > 1.1 ? 'bg-rose-100 text-rose-700 font-bold' : 'bg-slate-100 text-slate-600'}">
+                              ${stat.weight.toFixed(2)}x
+                            </span>
+                          </td>
+                          <td class="py-3.5 px-3 text-right">
+                            <button onclick="app.startCustomChapterQuiz('${ch.id}')" class="text-xs font-semibold text-studio-indigo hover:underline cursor-pointer">
+                              練習此章 →
+                            </button>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      // 純 SVG 繪製八邊形能力雷達圖
+      buildRadarChartSVG() {
+        const size = 340;
+        const cx = size / 2;
+        const cy = size / 2;
+        const maxR = 112;
+        const levels = [0.25, 0.5, 0.75, 1.0];
+        const count = CHAPTERS.length; // 8 軸
+
+        const getPoint = (index, ratio) => {
+          const angle = (Math.PI * 2 * index) / count - Math.PI / 2;
+          return {
+            x: cx + maxR * ratio * Math.cos(angle),
+            y: cy + maxR * ratio * Math.sin(angle)
+          };
+        };
+
+        // 網格多邊形
+        const gridPolygons = levels.map(lvl => {
+          const pts = CHAPTERS.map((_, i) => {
+            const p = getPoint(i, lvl);
+            return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+          }).join(' ');
+          return `<polygon points="${pts}" fill="none" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="${lvl === 1 ? '0' : '3,3'}" />`;
+        }).join('');
+
+        // 軸線與標籤
+        const axesAndLabels = CHAPTERS.map((ch, i) => {
+          const end = getPoint(i, 1);
+          const labelPt = getPoint(i, 1.24);
+          const shortName = ch.title.split(' ')[0];
+          return `
+            <line x1="${cx}" y1="${cy}" x2="${end.x.toFixed(1)}" y2="${end.y.toFixed(1)}" stroke="#CBD5E1" stroke-width="1" />
+            <text x="${labelPt.x.toFixed(1)}" y="${labelPt.y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#334155" font-size="11" font-weight="700">
+              ${ch.code}
+            </text>
+            <text x="${labelPt.x.toFixed(1)}" y="${(labelPt.y + 13).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#64748B" font-size="10">
+              ${shortName}
+            </text>
+          `;
+        }).join('');
+
+        // 使用者能力多邊形
+        const dataPoints = CHAPTERS.map((ch, i) => {
+          const stat = this.state.chapterStats[ch.id];
+          // 若尚未作答，給予 0.5 基準值以利視覺呈現；作答後使用真實正確率（最低保留 0.12 避免縮成一點）
+          const ratio = stat.attempted > 0 ? Math.max(0.12, stat.correct / stat.attempted) : 0.5;
+          return getPoint(i, ratio);
+        });
+
+        const dataPolygonStr = dataPoints.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const dots = dataPoints.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="#3F4E7A" stroke="#FFFFFF" stroke-width="2" />`).join('');
+
+        return `
+          <svg viewBox="0 0 ${size} ${size}" class="w-full h-auto max-w-[340px] overflow-visible">
+            ${gridPolygons}
+            ${axesAndLabels}
+            <polygon points="${dataPolygonStr}" fill="rgba(63, 78, 122, 0.22)" stroke="#3F4E7A" stroke-width="2.5" stroke-linejoin="round" />
+            ${dots}
+          </svg>
+        `;
+      },
+
+      /**
+       * ============================================================================
+       * 9. 視圖渲染：錯題專屬複習本
+       * ============================================================================
+       */
+      renderMistakes(container) {
+        const allMistakes = this.state.mistakes;
+        const unmastered = allMistakes.filter(m => !m.mastered);
+        const mastered = allMistakes.filter(m => m.mastered);
+        const letters = ['A', 'B', 'C', 'D'];
+
+        container.innerHTML = `
+          <div class="max-w-4xl mx-auto fade-in space-y-6">
+            <div class="studio-card rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 class="text-2xl font-bold text-slate-800">錯題專屬深度複習本</h2>
+                <p class="text-sm text-slate-500 mt-1">
+                  自動收錄測驗中答錯的觀念題。未標記「已搞懂」的題目，在下一輪適性測驗中會獲得更高的優先複習權重！
+                </p>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <div class="px-4 py-2 rounded-2xl bg-rose-50 border border-rose-200 text-center">
+                  <div class="text-xs text-rose-600">待搞懂</div>
+                  <div class="text-lg font-extrabold text-rose-700">${unmastered.length}</div>
+                </div>
+                <div class="px-4 py-2 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
+                  <div class="text-xs text-emerald-600">已搞懂</div>
+                  <div class="text-lg font-extrabold text-emerald-700">${mastered.length}</div>
+                </div>
+              </div>
+            </div>
+
+            ${allMistakes.length === 0 ? `
+              <div class="studio-card rounded-3xl p-12 text-center space-y-4">
+                <div class="text-4xl">📚</div>
+                <h3 class="text-lg font-bold text-slate-800">目前錯題本空空如也！</h3>
+                <p class="text-sm text-slate-500 max-w-md mx-auto">
+                  你還沒有答錯任何題目（或尚未開始測驗）。立即進行適性診斷測驗，檢驗你的普通心理學知識盲點吧！
+                </p>
+                <button onclick="app.startDiagnosticQuiz()" class="px-5 py-3 rounded-2xl bg-studio-indigo text-white font-semibold text-sm shadow-sm cursor-pointer">
+                  開始水準前測 →
+                </button>
+              </div>
+            ` : `
+              <div class="space-y-4">
+                ${allMistakes.map((m, idx) => {
+                  const q = QUESTION_BANK.find(item => item.id === m.questionId);
+                  if (!q) return '';
+                  const ch = CHAPTERS.find(c => c.id === q.chapterId);
+
+                  return `
+                    <div class="studio-card rounded-3xl p-5 sm:p-6 transition-all ${m.mastered ? 'opacity-75 bg-slate-50/70' : 'border-rose-200/90'}">
+                      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="px-2.5 py-1 rounded-xl text-xs font-bold" style="background-color: ${ch.bgLight}; color: ${ch.color};">
+                            ${ch.code} ${ch.title.split(' ')[0]}
+                          </span>
+                          <span class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-rose-100 text-rose-700">
+                            累計錯誤 ${m.wrongCount} 次
+                          </span>
+                          <span class="text-xs text-slate-400">出處：${q.source}</span>
+                        </div>
+
+                        <button onclick="app.toggleMistakeMastered('${q.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${m.mastered ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white border border-slate-300 text-slate-700 hover:border-emerald-500 hover:text-emerald-700'}">
+                          ${m.mastered ? '✓ 已搞懂（點擊取消）' : '○ 標記為已搞懂'}
+                        </button>
+                      </div>
+
+                      <h4 class="text-base sm:text-lg font-bold text-slate-800 mb-4 leading-relaxed">
+                        ${idx + 1}. ${q.question}
+                      </h4>
+
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 text-xs sm:text-sm">
+                        <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900">
+                          <span class="font-bold">✕ 你的作答：</span>(${letters[m.userAnswer]}) ${q.options[m.userAnswer]}
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+                          <span class="font-bold">✓ 正確答案：</span>(${letters[q.answer]}) ${q.options[q.answer]}
+                        </div>
+                      </div>
+
+                      <div class="p-4 rounded-2xl bg-cream-50 border border-cream-200 text-xs sm:text-sm text-slate-700 space-y-2 leading-relaxed">
+                        <p><span class="font-bold text-studio-indigo">【簡報原始考點解析】</span>${q.explanation}</p>
+                        <p class="text-amber-800"><span class="font-bold">【易混淆概念比較】</span>${q.confusionTip}</p>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        `;
+      },
+
+      /**
+       * ============================================================================
+       * 10. 自訂對話框與重置學習紀錄
+       * ============================================================================
+       */
+      showModal({ title, desc, actions }) {
+        const modal = document.getElementById('custom-modal');
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-desc').textContent = desc;
+        const actionsEl = document.getElementById('modal-actions');
+        actionsEl.innerHTML = '';
+
+        actions.forEach(act => {
+          const btn = document.createElement('button');
+          btn.textContent = act.label;
+          btn.className = act.primary
+            ? 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition-colors cursor-pointer'
+            : 'px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition-colors cursor-pointer';
+          btn.onclick = act.onClick;
+          actionsEl.appendChild(btn);
+        });
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      },
+
+      closeModal() {
+        const modal = document.getElementById('custom-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      },
+
+      openResetModal() {
+        this.showModal({
+          title: '重置所有學習與弱點紀錄？',
+          desc: '這將會清除你所有的測驗成績、章節掌握度雷達數據與錯題本紀錄，並恢復初始未施測狀態。此操作無法復原。',
+          actions: [
+            { label: '取消', primary: false, onClick: () => this.closeModal() },
+            {
+              label: '確認重置',
+              primary: true,
+              onClick: () => {
+                localStorage.removeItem(STORAGE_KEY);
+                this.state = JSON.parse(JSON.stringify(defaultState));
+                this.saveState();
+                this.closeModal();
+                this.navigate('home');
+              }
+            }
+          ]
+        });
+      }
+    };
+
+    // 頁面載入後啟動應用
+    window.addEventListener('DOMContentLoaded', () => {
+      app.init();
+    });
+  </script>
+</body>
+</html>
